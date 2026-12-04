@@ -47,6 +47,10 @@ jobs:
         run: node --test test/digit.test.js
         working-directory: backend
 
+      - name: Run benchmark bypass auth tests
+        run: node test/benchmark.test.js
+        working-directory: backend
+
   # ============================================================
   # JOB 2: TRIVY SECURITY SCAN
   # ============================================================
@@ -116,7 +120,7 @@ jobs:
     needs: [trivy]
     if: |
       github.ref == 'refs/heads/main' &&
-      github.event_name == 'push' &&
+      github.event_name == 'workflow_dispatch' &&
       github.event.inputs.skip_deploy != 'true'
 
     steps:

@@ -4,6 +4,9 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 
 const dataset = JSON.parse(open(__ENV.DATASET || './datasets/read-endpoints.sample.json'));
 const baseUrl = (__ENV.BASE_URL || '').replace(/\/$/, '');
+// For the Cloudflare scenario, scrape Prometheus from the origin directly.
+// The Worker is only the measured API target and may not proxy /metrics.
+const metricsBaseUrl = (__ENV.METRICS_BASE_URL || baseUrl).replace(/\/$/, '');
 const metricPath = __ENV.METRICS_PATH || '/metrics';
 const cacheVariant = __ENV.CACHE_VARIANT || '';
 const warmCache = __ENV.CACHE_MODE === 'warm';
@@ -116,9 +119,9 @@ export const options = {
   },
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(50)', 'p(95)', 'p(99)'],
   thresholds: {
-    http_req_failed: [{ threshold: 'rate<0.01', abortOnFail: true, delayAbortEval: '5s' }],
-    benchmark_api_error_rate: [{ threshold: 'rate<0.01', abortOnFail: true, delayAbortEval: '5s' }],
-    dropped_iterations: [{ threshold: 'count==0', abortOnFail: true, delayAbortEval: '5s' }],
+    http_req_failed: [{ threshold: 'rate==0', abortOnFail: true, delayAbortEval: '1s' }],
+    benchmark_api_error_rate: [{ threshold: 'rate==0', abortOnFail: true, delayAbortEval: '1s' }],
+    dropped_iterations: [{ threshold: 'count==0', abortOnFail: true, delayAbortEval: '1s' }],
   },
 };
 
@@ -156,7 +159,7 @@ function readCounter(text, metric, labelName, labelValue) {
 }
 
 function readMetricsSnapshot() {
-  const response = http.get(`${baseUrl}${metricPath}`, {
+  const response = http.get(`${metricsBaseUrl}${metricPath}`, {
     headers: metricHeaders(),
     tags: { request_type: 'benchmark_metrics' },
     timeout: __ENV.METRICS_TIMEOUT || '10s',
@@ -173,8 +176,12 @@ function readMetricsSnapshot() {
     'mongodb_queries_total',
     'process_start_time_seconds',
   ];
-  const absent = requiredMetricNames.filter((name) =>
-    !body.split('\n').some((line) => line.startsWith(`${name}{`) || line.startsWith(`${name} `)));
+  const metricFamilies = body.split('\n');
+  const absent = requiredMetricNames.filter((name) => {
+    const family = name.endsWith('_count') ? name.slice(0, -'_count'.length) : name;
+    return !metricFamilies.some((line) =>
+      line.startsWith(`# HELP ${family} `) || line.startsWith(`# TYPE ${family} `));
+  });
   if (absent.length) {
     throw new Error(`Required backend metrics are not deployed: ${absent.join(', ')}`);
   }
@@ -271,9 +278,14 @@ export default function () {
   apiLatency.add(response.timings.duration);
   apiResponseBytes.add(response.body ? utf8ByteLength(response.body) : 0);
 
-  const edgeStatus = String(response.headers['X-Benchmark-Edge-Cache'] || response.headers['X-Cache'] || response.headers['CF-Cache-Status'] || '').toUpperCase();
-  if (edgeStatus === 'HIT') edgeHits.add(1);
-  if (edgeStatus === 'MISS' || edgeStatus === 'EXPIRED' || edgeStatus === 'REVALIDATED') edgeMisses.add(1);
+  const edgeStates = [
+    response.headers['X-Benchmark-Edge-Cache'],
+    response.headers['CF-Cache-Status'],
+    response.headers['X-Cache'],
+  ].flatMap((value) => (Array.isArray(value) ? value : String(value || '').split(',')))
+    .map((value) => String(value).trim().toUpperCase()).filter(Boolean);
+  if (edgeStates.includes('HIT')) edgeHits.add(1);
+  else if (edgeStates.some((state) => ['MISS', 'EXPIRED', 'REVALIDATED'].includes(state))) edgeMisses.add(1);
 }
 
 export function teardown(data) {

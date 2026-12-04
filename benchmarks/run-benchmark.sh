@@ -239,6 +239,8 @@ run_trial() {
   local scenario="$1" url="$2" cache_mode="$3" rate="$4" duration="$5" repetition="$6"
   local file_base="$RUN_DIR/$scenario-$cache_mode-r$rate-$repetition"
   local variant="$RUN_ID-$scenario-$cache_mode-r$rate-$repetition"
+  local metrics_url="$url"
+  if [[ "$scenario" == "full-optimization" ]]; then metrics_url="$REDIS_ONLY_URL"; fi
 
   if [[ "$TARGET_MODE" == "staging" ]]; then reset_staging_cache "$url"; fi
   if [[ "$TARGET_MODE" == "staging" && "$cache_mode" == "cold" && "$IDLE_BEFORE_COLD_START_SECONDS" -gt 0 ]]; then
@@ -253,6 +255,7 @@ run_trial() {
 
   echo "Running $scenario / $cache_mode / $rate requests/s for $duration / repetition $repetition of $REPEATS ($TARGET_MODE)."
   BASE_URL="$url" \
+  METRICS_BASE_URL="$metrics_url" \
   BENCHMARK_TARGET_MODE="$TARGET_MODE" \
   BENCHMARK_STAGE_ACK="${BENCHMARK_STAGE_ACK:-}" \
   STAGING_HOST_ALLOWLIST="${STAGING_HOST_ALLOWLIST:-}" \
