@@ -1,0 +1,42 @@
+{
+  "runId": "20261204T135925Z",
+  "createdAt": "2026-12-04T13:59:26.002Z",
+  "targetMode": "production",
+  "estimatedTotalHttpRequests": 10917,
+  "workload": {
+    "loadProfiles": [
+      {
+        "requestRatePerSecond": 20,
+        "duration": "60s"
+      }
+    ],
+    "cacheStates": [
+      "warm"
+    ],
+    "repetitionsPerCell": 3,
+    "preAllocatedVUs": 50,
+    "maxVUs": 100,
+    "recoverySeconds": 30,
+    "datasetFile": "production-read-only.sample.json",
+    "datasetSha256": "b6a1ce254f29c831d7908681f6245d9308bd0dd5d462c0ec20ae0cf99a9195f9"
+  },
+  "targets": {
+    "baseline": "xsmn-5jbi.onrender.com",
+    "redisOnly": "xsmn-5jbi.onrender.com",
+    "fullOptimization": "long-queen-5b3a.levanan1902006.workers.dev"
+  },
+  "render": {
+    "plan": "Free",
+    "region": "us-west1 (origin DNS)",
+    "instanceCount": 1,
+    "appCommit": "1748a92bfea8c3cdd444ca175ca99e163bf33bf3",
+    "mongoDatasetId": "lottery_app-246-records-2026-12-04",
+    "runnerRegion": "local-machine-vietnam"
+  },
+  "ttlSeconds": {
+    "redisAllResults": 1800,
+    "redisFilter": 300,
+    "redisDatedFilter": 3600,
+    "cloudflareEdge": 300
+  }
+}

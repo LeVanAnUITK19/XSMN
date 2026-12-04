@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="590" viewBox="0 0 1000 590" role="img" aria-labelledby="title desc">
+  <title id="title">20 RPS production latency observations, incomplete run</title>
+  <desc id="desc">P50, P95 and P99 successful API latency for repetition one. Baseline and Redis Only completed; Cloudflare plus Redis was interrupted after repeated edge connection errors. The values are not a complete architecture comparison.</desc>
+  <rect width="1000" height="590" fill="#ffffff"/>
+  <text x="52" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#172033">20 RPS production latency observations</text>
+  <text x="52" y="73" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#526071">Successful-request percentiles · repetition 1 only · A/B complete, C interrupted</text>
+  <rect x="52" y="91" width="896" height="42" rx="4" fill="#fff4df"/>
+  <text x="68" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#704b00">Partial evidence: do not treat C as a stable comparative result or CV claim.</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#697586" stroke="#e1e6ec" stroke-width="1">
+    <line x1="110" y1="440" x2="900" y2="440"/><line x1="110" y1="351.1" x2="900" y2="351.1"/>
+    <line x1="110" y1="262.2" x2="900" y2="262.2"/><line x1="110" y1="173.3" x2="900" y2="173.3"/>
+    <line x1="110" y1="84.4" x2="900" y2="84.4"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#526071" text-anchor="end">
+    <text x="99" y="444">0</text><text x="99" y="355">500</text><text x="99" y="266">1,000</text><text x="99" y="177">1,500</text><text x="99" y="88">2,000</text>
+  </g>
+  <text x="27" y="275" transform="rotate(-90 27 275)" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#344054">Latency (ms)</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#344054" text-anchor="middle">
+    <text x="235" y="472">Baseline</text><text x="505" y="472">Redis Only</text><text x="775" y="472">Cloudflare + Redis*</text>
+  </g>
+  <text x="505" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#344054" text-anchor="middle">Architecture (one run each; C partial)</text>
+  <g fill="none" stroke-width="3">
+    <polyline points="235,416.1 505,422.8 775,424.1" stroke="#2878b5"/>
+    <polyline points="235,399.1 505,411.1 775,308.2" stroke="#d97706"/>
+    <polyline points="235,381.3 505,394.2 775,146.4" stroke="#6b7280"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="2">
+    <circle cx="235" cy="416.1" r="5" fill="#2878b5"/><circle cx="505" cy="422.8" r="5" fill="#2878b5"/><circle cx="775" cy="424.1" r="5" fill="#2878b5"/>
+    <circle cx="235" cy="399.1" r="5" fill="#d97706"/><circle cx="505" cy="411.1" r="5" fill="#d97706"/><circle cx="775" cy="308.2" r="5" fill="#d97706"/>
+    <circle cx="235" cy="381.3" r="5" fill="#6b7280"/><circle cx="505" cy="394.2" r="5" fill="#6b7280"/><circle cx="775" cy="146.4" r="5" fill="#6b7280"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#344054">
+    <text x="822" y="530" fill="#2878b5">P50</text><line x1="793" y1="526" x2="813" y2="526" stroke="#2878b5" stroke-width="3"/>
+    <text x="822" y="552" fill="#d97706">P95</text><line x1="793" y1="548" x2="813" y2="548" stroke="#d97706" stroke-width="3"/>
+    <text x="822" y="574" fill="#6b7280">P99</text><line x1="793" y1="570" x2="813" y2="570" stroke="#6b7280" stroke-width="3"/>
+  </g>
+  <text x="52" y="548" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#697586">Source: k6 raw summaries in results/20261204T135925Z · 04 Dec 2026 · C: 1,151 successful responses before stop</text>
+</svg>

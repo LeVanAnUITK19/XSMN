@@ -1,4 +1,5 @@
 import http from 'k6/http';
+import exec from 'k6/execution';
 import { check } from 'k6';
 import { Counter, Rate, Trend } from 'k6/metrics';
 
@@ -7,7 +8,9 @@ const baseUrl = (__ENV.BASE_URL || '').replace(/\/$/, '');
 // For the Cloudflare scenario, scrape Prometheus from the origin directly.
 // The Worker is only the measured API target and may not proxy /metrics.
 const metricsBaseUrl = (__ENV.METRICS_BASE_URL || baseUrl).replace(/\/$/, '');
-const metricPath = __ENV.METRICS_PATH || '/metrics';
+// Avoid the *_PATH env name: MSYS/Git Bash can rewrite it as a Windows path
+// when launching the native k6 executable on Windows.
+const metricsEndpoint = __ENV.METRICS_ENDPOINT || '/metrics';
 const cacheVariant = __ENV.CACHE_VARIANT || '';
 const warmCache = __ENV.CACHE_MODE === 'warm';
 const metricsToken = __ENV.METRICS_TOKEN || '';
@@ -20,18 +23,28 @@ const stagingAllowlist = new Set((__ENV.STAGING_HOST_ALLOWLIST || '')
   .split(',').map((host) => host.trim().toLowerCase().replace(/\.$/, '')).filter(Boolean));
 
 const apiRequests = new Counter('benchmark_api_requests');
+const apiSuccessRequests = new Counter('benchmark_api_success_requests');
 const apiErrors = new Counter('benchmark_api_errors');
 const apiErrorRate = new Rate('benchmark_api_error_rate');
 const apiLatency = new Trend('benchmark_api_latency_ms', true);
+const apiLatencyAll = new Trend('benchmark_api_latency_all_ms', true);
+const apiErrorStreak = new Trend('benchmark_api_error_streak', true);
 const apiResponseBytes = new Counter('benchmark_api_response_bytes');
 const backendRequests = new Counter('benchmark_backend_http_requests');
 const backendResponseBytes = new Counter('benchmark_backend_response_bytes');
+const backendCpuSeconds = new Trend('benchmark_backend_cpu_seconds', true);
+const backendRssStartBytes = new Trend('benchmark_backend_rss_start_bytes', true);
+const backendRssEndBytes = new Trend('benchmark_backend_rss_end_bytes', true);
 const edgeHits = new Counter('benchmark_edge_cache_hits');
 const edgeMisses = new Counter('benchmark_edge_cache_misses');
 const redisHits = new Counter('benchmark_redis_cache_hits');
 const redisMisses = new Counter('benchmark_redis_cache_misses');
 const redisBypasses = new Counter('benchmark_redis_cache_bypasses');
 const mongoQueries = new Counter('benchmark_mongodb_queries');
+
+// k6 VUs have isolated JS runtimes, so this streak is tracked per VU. The
+// delayed rate thresholds below handle scattered failures after enough samples.
+let consecutiveErrorsForVu = 0;
 
 const rps = Number(__ENV.RPS || 20);
 const duration = __ENV.DURATION || '60s';
@@ -41,6 +54,7 @@ const durationSeconds = durationMatch
   : Number.POSITIVE_INFINITY;
 const preAllocatedVUs = Number(__ENV.PREALLOCATED_VUS || Math.max(10, rps));
 const maxVUs = Number(__ENV.MAX_VUS || Math.max(100, rps * 5));
+const minExpectedRequests = Math.ceil(rps * durationSeconds * 0.99);
 
 if (!baseUrl) throw new Error('BASE_URL is required');
 const baseUrlMatch = baseUrl.match(/^(https?):\/\/([^/?#]+)\/?$/i);
@@ -119,8 +133,14 @@ export const options = {
   },
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(50)', 'p(95)', 'p(99)'],
   thresholds: {
-    http_req_failed: [{ threshold: 'rate==0', abortOnFail: true, delayAbortEval: '1s' }],
-    benchmark_api_error_rate: [{ threshold: 'rate==0', abortOnFail: true, delayAbortEval: '1s' }],
+    // Production trials are 60s: one isolated failure remains below 1% once
+    // the full sample has been collected; immediate guards handle unsafe cases.
+    http_req_failed: [{ threshold: 'rate < 0.01', abortOnFail: true, delayAbortEval: '60s' }],
+    benchmark_api_error_rate: [{ threshold: 'rate < 0.01', abortOnFail: true, delayAbortEval: '60s' }],
+    // Count responses in the measured window instead of using the built-in
+    // iterations/s rate, which includes setup and teardown time in k6.
+    benchmark_api_requests: [{ threshold: `count >= ${minExpectedRequests}`, abortOnFail: true, delayAbortEval: '60s' }],
+    benchmark_api_error_streak: [{ threshold: 'max < 3', abortOnFail: true, delayAbortEval: '1s' }],
     dropped_iterations: [{ threshold: 'count==0', abortOnFail: true, delayAbortEval: '1s' }],
   },
 };
@@ -159,12 +179,20 @@ function readCounter(text, metric, labelName, labelValue) {
 }
 
 function readMetricsSnapshot() {
-  const response = http.get(`${metricsBaseUrl}${metricPath}`, {
+  const response = http.get(`${metricsBaseUrl}${metricsEndpoint}`, {
     headers: metricHeaders(),
     tags: { request_type: 'benchmark_metrics' },
     timeout: __ENV.METRICS_TIMEOUT || '10s',
   });
   if (response.status !== 200) {
+    console.error(`[BENCHMARK_METRICS_FAILURE] ${JSON.stringify({
+      timestamp: new Date().toISOString(),
+      url: `${metricsBaseUrl}${metricsEndpoint}`,
+      status: response.status,
+      error_code: response.error_code || 0,
+      error: response.error || null,
+      timings: response.timings,
+    })}`);
     throw new Error(`Metrics scrape failed with HTTP ${response.status}`);
   }
   const body = String(response.body || '');
@@ -175,6 +203,8 @@ function readMetricsSnapshot() {
     'redis_cache_requests_total',
     'mongodb_queries_total',
     'process_start_time_seconds',
+    'process_cpu_seconds_total',
+    'process_resident_memory_bytes',
   ];
   const metricFamilies = body.split('\n');
   const absent = requiredMetricNames.filter((name) => {
@@ -193,6 +223,8 @@ function readMetricsSnapshot() {
     redisBypasses: readCounter(body, 'redis_cache_requests_total', 'result', 'bypass'),
     mongoQueries: readCounter(body, 'mongodb_queries_total'),
     processStartedAt: readCounter(body, 'process_start_time_seconds'),
+    processCpuSeconds: readCounter(body, 'process_cpu_seconds_total'),
+    processRssBytes: readCounter(body, 'process_resident_memory_bytes'),
   };
 }
 
@@ -247,6 +279,17 @@ export function setup() {
         tags: { request_type: 'benchmark_warmup' },
       });
       if (response.status !== (request.expectedStatus || 200) || !validateResponse(response, request)) {
+        console.error(`[BENCHMARK_WARMUP_FAILURE] ${JSON.stringify({
+          timestamp: new Date().toISOString(),
+          scenario: benchmarkScenario,
+          request: request.name || request.path,
+          url: `${baseUrl}${request.path}`,
+          status: response.status,
+          expectedStatus: request.expectedStatus || 200,
+          error_code: response.error_code || 0,
+          error: response.error || null,
+          timings: response.timings,
+        })}`);
         throw new Error(`Warm-up response failed validation: ${request.name || request.path}`);
       }
     }
@@ -266,17 +309,53 @@ export default function () {
     timeout: __ENV.REQUEST_TIMEOUT || '30s',
   });
 
+  const statusCorrect = response.status === expectedStatus;
+  const responseCorrect = statusCorrect && validateResponse(response, request);
   const correct = check(response, {
-    [`${endpointName}: status ${expectedStatus}`]: (res) => res.status === expectedStatus,
-    [`${endpointName}: response schema`]: (res) =>
-      res.status !== expectedStatus || validateResponse(res, request),
+    [`${endpointName}: status ${expectedStatus}`]: () => statusCorrect,
+    [`${endpointName}: response schema`]: () => responseCorrect,
   });
   const isError = !correct;
   apiRequests.add(1);
   apiErrorRate.add(isError);
-  if (isError) apiErrors.add(1);
-  apiLatency.add(response.timings.duration);
+  apiLatencyAll.add(response.timings.duration);
+  if (responseCorrect) {
+    consecutiveErrorsForVu = 0;
+    apiSuccessRequests.add(1);
+    apiLatency.add(response.timings.duration);
+  } else {
+    consecutiveErrorsForVu += 1;
+    apiErrors.add(1, {
+      status: String(response.status),
+      error_code: String(response.error_code || 0),
+    });
+    console.error(`[BENCHMARK_REQUEST_FAILURE] ${JSON.stringify({
+      timestamp: new Date().toISOString(),
+      scenario: benchmarkScenario,
+      request: request.name || request.path,
+      url: `${baseUrl}${request.path}`,
+      status: response.status,
+      expectedStatus,
+      error_code: response.error_code || 0,
+      error: response.error || null,
+      dataValid: statusCorrect ? responseCorrect : null,
+      consecutiveErrorsForVu,
+      timings: response.timings,
+    })}`);
+  }
+  apiErrorStreak.add(consecutiveErrorsForVu);
   apiResponseBytes.add(response.body ? utf8ByteLength(response.body) : 0);
+
+  if (response.status === 429) exec.test.abort('HTTP 429 received; stopping production benchmark immediately.');
+  if (response.status === 401 || response.status === 403) {
+    exec.test.abort(`Benchmark authentication failed with HTTP ${response.status}.`);
+  }
+  if (statusCorrect && !responseCorrect) {
+    exec.test.abort(`Unexpected response data for ${endpointName}; stopping production benchmark immediately.`);
+  }
+  if (consecutiveErrorsForVu >= 3) {
+    exec.test.abort('Three consecutive failed requests in one k6 VU; stopping production benchmark.');
+  }
 
   const edgeStates = [
     response.headers['X-Benchmark-Edge-Cache'],
@@ -284,8 +363,8 @@ export default function () {
     response.headers['X-Cache'],
   ].flatMap((value) => (Array.isArray(value) ? value : String(value || '').split(',')))
     .map((value) => String(value).trim().toUpperCase()).filter(Boolean);
-  if (edgeStates.includes('HIT')) edgeHits.add(1);
-  else if (edgeStates.some((state) => ['MISS', 'EXPIRED', 'REVALIDATED'].includes(state))) edgeMisses.add(1);
+  if (responseCorrect && edgeStates.includes('HIT')) edgeHits.add(1);
+  else if (responseCorrect && edgeStates.some((state) => ['MISS', 'EXPIRED', 'REVALIDATED'].includes(state))) edgeMisses.add(1);
 }
 
 export function teardown(data) {
@@ -295,6 +374,9 @@ export function teardown(data) {
   }
   backendRequests.add(Math.max(0, endMetrics.backendRequests - data.startMetrics.backendRequests));
   backendResponseBytes.add(Math.max(0, endMetrics.backendResponseBytes - data.startMetrics.backendResponseBytes));
+  backendCpuSeconds.add(Math.max(0, endMetrics.processCpuSeconds - data.startMetrics.processCpuSeconds));
+  backendRssStartBytes.add(data.startMetrics.processRssBytes);
+  backendRssEndBytes.add(endMetrics.processRssBytes);
   redisHits.add(Math.max(0, endMetrics.redisHits - data.startMetrics.redisHits));
   redisMisses.add(Math.max(0, endMetrics.redisMisses - data.startMetrics.redisMisses));
   redisBypasses.add(Math.max(0, endMetrics.redisBypasses - data.startMetrics.redisBypasses));

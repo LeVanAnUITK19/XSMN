@@ -1,0 +1,458 @@
+[
+  {
+    "capturedAt": "2026-12-04T13:59:27.8876461Z",
+    "processCount": 1,
+    "cpuSeconds": 0.078,
+    "workingSetBytes": 54059008.0,
+    "adapterSentBytes": 186220293.0,
+    "adapterReceivedBytes": 2090396766.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:28.9453113Z",
+    "processCount": 1,
+    "cpuSeconds": 0.078,
+    "workingSetBytes": 59072512.0,
+    "adapterSentBytes": 186285611.0,
+    "adapterReceivedBytes": 2090845178.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:29.9812387Z",
+    "processCount": 1,
+    "cpuSeconds": 0.094,
+    "workingSetBytes": 61485056.0,
+    "adapterSentBytes": 186338774.0,
+    "adapterReceivedBytes": 2090995549.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:31.0536283Z",
+    "processCount": 1,
+    "cpuSeconds": 0.094,
+    "workingSetBytes": 62017536.0,
+    "adapterSentBytes": 186344995.0,
+    "adapterReceivedBytes": 2091057620.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:32.1190569Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 63082496.0,
+    "adapterSentBytes": 186359528.0,
+    "adapterReceivedBytes": 2091104514.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:33.1848229Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 65441792.0,
+    "adapterSentBytes": 186374784.0,
+    "adapterReceivedBytes": 2091175647.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:34.2664146Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 65687552.0,
+    "adapterSentBytes": 186396027.0,
+    "adapterReceivedBytes": 2091240594.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:35.3453319Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 66117632.0,
+    "adapterSentBytes": 186435036.0,
+    "adapterReceivedBytes": 2091377047.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:36.4252969Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 66977792.0,
+    "adapterSentBytes": 186456674.0,
+    "adapterReceivedBytes": 2091461928.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:37.4935016Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 69709824.0,
+    "adapterSentBytes": 186462038.0,
+    "adapterReceivedBytes": 2091513526.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:38.5774744Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 72466432.0,
+    "adapterSentBytes": 186473827.0,
+    "adapterReceivedBytes": 2091646170.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:39.6462158Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 73715712.0,
+    "adapterSentBytes": 186484863.0,
+    "adapterReceivedBytes": 2091726734.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:40.7127505Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 73752576.0,
+    "adapterSentBytes": 186497127.0,
+    "adapterReceivedBytes": 2091778342.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:41.7869379Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 73764864.0,
+    "adapterSentBytes": 186502056.0,
+    "adapterReceivedBytes": 2091837887.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:42.8446361Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 73781248.0,
+    "adapterSentBytes": 186509831.0,
+    "adapterReceivedBytes": 2091910466.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:43.9223054Z",
+    "processCount": 1,
+    "cpuSeconds": 0.109,
+    "workingSetBytes": 73826304.0,
+    "adapterSentBytes": 186548510.0,
+    "adapterReceivedBytes": 2092270944.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:45.0004766Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74588160.0,
+    "adapterSentBytes": 186564204.0,
+    "adapterReceivedBytes": 2092326994.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:46.0708038Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74883072.0,
+    "adapterSentBytes": 186569304.0,
+    "adapterReceivedBytes": 2092380448.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:47.1347860Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74915840.0,
+    "adapterSentBytes": 186583148.0,
+    "adapterReceivedBytes": 2092431680.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:48.1917361Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74919936.0,
+    "adapterSentBytes": 186587894.0,
+    "adapterReceivedBytes": 2092484864.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:49.2559857Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74932224.0,
+    "adapterSentBytes": 186602004.0,
+    "adapterReceivedBytes": 2092803610.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:50.3196162Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 74956800.0,
+    "adapterSentBytes": 186632214.0,
+    "adapterReceivedBytes": 2092862124.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:51.3988117Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75198464.0,
+    "adapterSentBytes": 186636958.0,
+    "adapterReceivedBytes": 2092910983.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:52.4642738Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75227136.0,
+    "adapterSentBytes": 186680833.0,
+    "adapterReceivedBytes": 2092981759.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:53.5196901Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75231232.0,
+    "adapterSentBytes": 186746944.0,
+    "adapterReceivedBytes": 2093136907.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:54.5943222Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75247616.0,
+    "adapterSentBytes": 186779914.0,
+    "adapterReceivedBytes": 2093206051.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:55.6646530Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75264000.0,
+    "adapterSentBytes": 186786968.0,
+    "adapterReceivedBytes": 2093301801.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:56.7358880Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75313152.0,
+    "adapterSentBytes": 186793379.0,
+    "adapterReceivedBytes": 2093356458.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:57.7952480Z",
+    "processCount": 1,
+    "cpuSeconds": 0.125,
+    "workingSetBytes": 75833344.0,
+    "adapterSentBytes": 186798001.0,
+    "adapterReceivedBytes": 2093405582.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:58.8562723Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 75956224.0,
+    "adapterSentBytes": 186801914.0,
+    "adapterReceivedBytes": 2093457209.0
+  },
+  {
+    "capturedAt": "2026-12-04T13:59:59.9219227Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 75960320.0,
+    "adapterSentBytes": 186812786.0,
+    "adapterReceivedBytes": 2093742320.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:00.9813409Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 76115968.0,
+    "adapterSentBytes": 186822594.0,
+    "adapterReceivedBytes": 2093838117.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:02.0483664Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 76128256.0,
+    "adapterSentBytes": 186826591.0,
+    "adapterReceivedBytes": 2093887479.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:03.0976839Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 76144640.0,
+    "adapterSentBytes": 186832134.0,
+    "adapterReceivedBytes": 2093939650.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:04.1656669Z",
+    "processCount": 1,
+    "cpuSeconds": 0.156,
+    "workingSetBytes": 76644352.0,
+    "adapterSentBytes": 186836310.0,
+    "adapterReceivedBytes": 2093987821.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:05.2274896Z",
+    "processCount": 1,
+    "cpuSeconds": 0.188,
+    "workingSetBytes": 76660736.0,
+    "adapterSentBytes": 186847508.0,
+    "adapterReceivedBytes": 2094113614.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:06.3100737Z",
+    "processCount": 1,
+    "cpuSeconds": 0.203,
+    "workingSetBytes": 76664832.0,
+    "adapterSentBytes": 186852008.0,
+    "adapterReceivedBytes": 2094166228.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:07.3698589Z",
+    "processCount": 1,
+    "cpuSeconds": 0.219,
+    "workingSetBytes": 76681216.0,
+    "adapterSentBytes": 186859768.0,
+    "adapterReceivedBytes": 2094218651.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:08.4290675Z",
+    "processCount": 1,
+    "cpuSeconds": 0.281,
+    "workingSetBytes": 76685312.0,
+    "adapterSentBytes": 186863778.0,
+    "adapterReceivedBytes": 2094272358.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:09.4942088Z",
+    "processCount": 1,
+    "cpuSeconds": 0.328,
+    "workingSetBytes": 76705792.0,
+    "adapterSentBytes": 186868336.0,
+    "adapterReceivedBytes": 2094356531.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:10.5606210Z",
+    "processCount": 1,
+    "cpuSeconds": 0.375,
+    "workingSetBytes": 76709888.0,
+    "adapterSentBytes": 186883060.0,
+    "adapterReceivedBytes": 2094673253.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:11.6304528Z",
+    "processCount": 1,
+    "cpuSeconds": 0.375,
+    "workingSetBytes": 76709888.0,
+    "adapterSentBytes": 186890845.0,
+    "adapterReceivedBytes": 2094729685.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:12.6952938Z",
+    "processCount": 1,
+    "cpuSeconds": 0.391,
+    "workingSetBytes": 76718080.0,
+    "adapterSentBytes": 186896838.0,
+    "adapterReceivedBytes": 2094821925.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:13.7631539Z",
+    "processCount": 1,
+    "cpuSeconds": 0.391,
+    "workingSetBytes": 76718080.0,
+    "adapterSentBytes": 186905782.0,
+    "adapterReceivedBytes": 2094889664.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:14.8237509Z",
+    "processCount": 1,
+    "cpuSeconds": 0.422,
+    "workingSetBytes": 76718080.0,
+    "adapterSentBytes": 186909679.0,
+    "adapterReceivedBytes": 2094978275.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:15.8951656Z",
+    "processCount": 1,
+    "cpuSeconds": 0.516,
+    "workingSetBytes": 76849152.0,
+    "adapterSentBytes": 186918010.0,
+    "adapterReceivedBytes": 2095111776.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:16.9614418Z",
+    "processCount": 1,
+    "cpuSeconds": 0.531,
+    "workingSetBytes": 76877824.0,
+    "adapterSentBytes": 186925649.0,
+    "adapterReceivedBytes": 2095160265.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:18.0230670Z",
+    "processCount": 1,
+    "cpuSeconds": 0.562,
+    "workingSetBytes": 76890112.0,
+    "adapterSentBytes": 186929724.0,
+    "adapterReceivedBytes": 2095215619.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:19.0952283Z",
+    "processCount": 1,
+    "cpuSeconds": 0.594,
+    "workingSetBytes": 76906496.0,
+    "adapterSentBytes": 186934375.0,
+    "adapterReceivedBytes": 2095275482.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:20.1587747Z",
+    "processCount": 1,
+    "cpuSeconds": 0.625,
+    "workingSetBytes": 76906496.0,
+    "adapterSentBytes": 186938119.0,
+    "adapterReceivedBytes": 2095322851.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:21.2291863Z",
+    "processCount": 1,
+    "cpuSeconds": 0.656,
+    "workingSetBytes": 76918784.0,
+    "adapterSentBytes": 186942456.0,
+    "adapterReceivedBytes": 2095377144.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:22.2913178Z",
+    "processCount": 1,
+    "cpuSeconds": 0.688,
+    "workingSetBytes": 76922880.0,
+    "adapterSentBytes": 186957650.0,
+    "adapterReceivedBytes": 2095692859.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:23.3580623Z",
+    "processCount": 1,
+    "cpuSeconds": 0.703,
+    "workingSetBytes": 76922880.0,
+    "adapterSentBytes": 186964921.0,
+    "adapterReceivedBytes": 2095747894.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:24.4247739Z",
+    "processCount": 1,
+    "cpuSeconds": 0.734,
+    "workingSetBytes": 76922880.0,
+    "adapterSentBytes": 186968735.0,
+    "adapterReceivedBytes": 2095802222.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:25.4902751Z",
+    "processCount": 1,
+    "cpuSeconds": 0.734,
+    "workingSetBytes": 76935168.0,
+    "adapterSentBytes": 186991796.0,
+    "adapterReceivedBytes": 2095916803.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:26.5603244Z",
+    "processCount": 1,
+    "cpuSeconds": 0.734,
+    "workingSetBytes": 76931072.0,
+    "adapterSentBytes": 187010596.0,
+    "adapterReceivedBytes": 2095976751.0
+  },
+  {
+    "capturedAt": "2026-12-04T14:00:27.6350941Z",
+    "processCount": 1,
+    "cpuSeconds": 0.75,
+    "workingSetBytes": 76935168.0,
+    "adapterSentBytes": 187025174.0,
+    "adapterReceivedBytes": 2096041647.0
+  }
+]

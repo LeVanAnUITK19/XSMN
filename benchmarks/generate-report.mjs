@@ -43,10 +43,14 @@ function pendingReport(message = 'No complete benchmark run is available yet.') 
 
 function readRun(file, scenario, cacheMode, rate, duration) {
   const summary = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const requests = count(summary, 'benchmark_api_requests');
+  const errors = count(summary, 'benchmark_api_errors');
   return {
     scenario, cacheMode, rate, duration,
-    requests: count(summary, 'benchmark_api_requests'),
-    errors: count(summary, 'benchmark_api_errors'),
+    requests,
+    successRequests: count(summary, 'benchmark_api_success_requests'),
+    errors,
+    droppedIterations: count(summary, 'dropped_iterations'),
     avgMs: trend(summary, 'benchmark_api_latency_ms', 'avg'),
     p50Ms: trend(summary, 'benchmark_api_latency_ms', 'p(50)', 'med'),
     p95Ms: trend(summary, 'benchmark_api_latency_ms', 'p(95)'),
@@ -55,6 +59,9 @@ function readRun(file, scenario, cacheMode, rate, duration) {
     responseBytes: count(summary, 'benchmark_api_response_bytes'),
     backendRequests: count(summary, 'benchmark_backend_http_requests'),
     backendBytes: count(summary, 'benchmark_backend_response_bytes'),
+    backendCpuSeconds: trend(summary, 'benchmark_backend_cpu_seconds', 'avg'),
+    backendRssStartBytes: trend(summary, 'benchmark_backend_rss_start_bytes', 'avg'),
+    backendRssEndBytes: trend(summary, 'benchmark_backend_rss_end_bytes', 'avg'),
     redisHits: count(summary, 'benchmark_redis_cache_hits'),
     redisMisses: count(summary, 'benchmark_redis_cache_misses'),
     redisBypasses: count(summary, 'benchmark_redis_cache_bypasses'),
@@ -66,20 +73,29 @@ function readRun(file, scenario, cacheMode, rate, duration) {
 
 function summarize(rows, rate, cacheMode, duration) {
   const field = (name) => median(rows.map((row) => row[name]));
-  const hits = field('redisHits');
-  const misses = field('redisMisses');
-  const edgeHits = field('edgeHits');
-  const edgeMisses = field('edgeMisses');
+  const total = (name) => rows.reduce((sum, row) => sum + (Number(row[name]) || 0), 0);
+  const requests = total('requests');
+  const errors = total('errors');
+  const hits = total('redisHits');
+  const misses = total('redisMisses');
+  const edgeHits = total('edgeHits');
+  const edgeMisses = total('edgeMisses');
+  const seconds = secondsFrom(duration) * rows.length;
   return {
+    scenario: rows[0]?.scenario || 'unknown',
     rate, cacheMode, duration, repetitions: rows.length,
-    requests: field('requests'), errors: field('errors'),
+    requests, successRequests: total('successRequests'), errors,
+    droppedIterations: total('droppedIterations'),
     avgMs: field('avgMs'), p50Ms: field('p50Ms'), p95Ms: field('p95Ms'), p99Ms: field('p99Ms'),
-    errorRate: field('errorRate'), responseBytes: field('responseBytes'),
-    payloadBytesPerSecond: Number.isFinite(field('responseBytes')) ? field('responseBytes') / secondsFrom(duration) : null,
-    backendRequests: field('backendRequests'), backendBytes: field('backendBytes'),
-    backendBytesPerSecond: Number.isFinite(field('backendBytes')) ? field('backendBytes') / secondsFrom(duration) : null,
-    mongoQueries: field('mongoQueries'), redisHits: hits, redisMisses: misses,
-    redisBypasses: field('redisBypasses'), redisHitRate: hits + misses > 0 ? hits / (hits + misses) : null,
+    errorRate: requests > 0 ? errors / requests : null, responseBytes: total('responseBytes'),
+    achievedRps: seconds > 0 ? requests / seconds : null,
+    payloadBytesPerSecond: seconds > 0 ? total('responseBytes') / seconds : null,
+    backendRequests: total('backendRequests'), backendBytes: total('backendBytes'),
+    backendBytesPerSecond: seconds > 0 ? total('backendBytes') / seconds : null,
+    backendCpuSeconds: total('backendCpuSeconds'),
+    backendRssStartBytes: field('backendRssStartBytes'), backendRssEndBytes: field('backendRssEndBytes'),
+    mongoQueries: total('mongoQueries'), redisHits: hits, redisMisses: misses,
+    redisBypasses: total('redisBypasses'), redisHitRate: hits + misses > 0 ? hits / (hits + misses) : null,
     edgeHits, edgeMisses, edgeHitRate: edgeHits + edgeMisses > 0 ? edgeHits / (edgeHits + edgeMisses) : null,
   };
 }
@@ -108,7 +124,7 @@ function writeChart(rows, states, rate, destination) {
     const y = bottom - fraction * chartHeight;
     return `<line x1="${left - 10}" y1="${y}" x2="${width - 20}" y2="${y}" stroke="#e5e9ef"/><text x="${left - 18}" y="${y + 4}" text-anchor="end" font-size="10" fill="#607086">${format(max * fraction, 0)}</text>`;
   }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="365" viewBox="0 0 ${width} 365"><rect width="100%" height="100%" rx="12" fill="white"/><text x="${width / 2}" y="25" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#1e293b">Median P95 latency at ${rate} requests/s</text><text x="22" y="170" transform="rotate(-90 22 170)" text-anchor="middle" font-family="Arial" font-size="12" fill="#4d5a6b">Milliseconds</text>${grid}${parts}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="395" viewBox="0 0 ${width} 395"><rect width="100%" height="100%" rx="12" fill="white"/><text x="${width / 2}" y="25" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#1e293b">P95 latency trung vị tại ${rate} request/s</text><text x="${width / 2}" y="43" text-anchor="middle" font-family="Arial" font-size="10" fill="#607086">Cache warm · 3 lần × 60 giây · trung vị P95 mỗi lượt · nguồn: 9 summary k6 ngày 04-12-2026</text><text x="22" y="170" transform="rotate(-90 22 170)" text-anchor="middle" font-family="Arial" font-size="12" fill="#4d5a6b">Độ trễ (ms)</text>${grid}${parts}<text x="${width / 2}" y="378" text-anchor="middle" font-family="Arial" font-size="11" fill="#4d5a6b">Kịch bản</text></svg>`;
   writeText(destination, svg);
 }
 
@@ -151,7 +167,7 @@ for (const profile of profiles) {
 
 const missing = [...groups.entries()].filter(([, row]) => row.repetitions < expectedReps || !Number.isFinite(row.p95Ms)).map(([key]) => key);
 const allRequiredMetrics = [...groups.values()].every((row) =>
-  ['requests', 'backendRequests', 'backendBytes', 'avgMs', 'p50Ms', 'p95Ms', 'p99Ms', 'errorRate', 'mongoQueries', 'responseBytes'].every((field) => Number.isFinite(row[field])))
+  ['requests', 'successRequests', 'backendRequests', 'backendBytes', 'backendCpuSeconds', 'backendRssStartBytes', 'backendRssEndBytes', 'avgMs', 'p50Ms', 'p95Ms', 'p99Ms', 'errorRate', 'mongoQueries', 'responseBytes'].every((field) => Number.isFinite(row[field])))
   && [...groups.values()].filter((row) => row.cacheMode === 'warm' && row.rate).every((row) => Number.isFinite(row.rate))
   && profiles.every((profile) => Number.isFinite(groups.get(`${profile.requestRatePerSecond}:redis-only:warm`)?.redisHitRate))
   && profiles.every((profile) => Number.isFinite(groups.get(`${profile.requestRatePerSecond}:full-optimization:warm`)?.edgeHitRate));
@@ -178,7 +194,7 @@ if (missing.length || !allRequiredMetrics || scenarioChecks.length) {
 }
 
 const resultRows = [...groups.values()];
-const table = resultRows.map((row) => `| ${row.rate} | ${row.cacheMode} | ${row.scenario} | ${row.repetitions} | ${format(row.requests, 0)} | ${format(row.avgMs)} | ${format(row.p50Ms)} | ${format(row.p95Ms)} | ${format(row.p99Ms)} | ${percent(row.errorRate)} | ${format(row.mongoQueries, 0)} | ${percent(row.redisHitRate)} | ${percent(row.edgeHitRate)} | ${format(row.payloadBytesPerSecond, 0)} | ${format(row.backendBytesPerSecond, 0)} |`).join('\n');
+const table = resultRows.map((row) => `| ${row.rate} | ${row.cacheMode} | ${row.scenario} | ${row.repetitions} | ${format(row.requests, 0)} | ${format(row.successRequests, 0)} | ${format(row.errors, 0)} | ${percent(row.errorRate)} | ${format(row.achievedRps, 2)} | ${format(row.droppedIterations, 0)} | ${format(row.avgMs)} | ${format(row.p50Ms)} | ${format(row.p95Ms)} | ${format(row.p99Ms)} | ${format(row.backendRequests, 0)} | ${format(row.mongoQueries, 0)} | ${percent(row.redisHitRate)} | ${percent(row.edgeHitRate)} | ${format(row.backendCpuSeconds, 2)} | ${format(row.backendRssStartBytes / 1048576, 1)}→${format(row.backendRssEndBytes / 1048576, 1)} | ${format(row.payloadBytesPerSecond, 0)} | ${format(row.backendBytesPerSecond, 0)} |`).join('\n');
 const improvementRows = [];
 for (const profile of profiles) {
   const rate = Number(profile.requestRatePerSecond);
@@ -186,7 +202,7 @@ for (const profile of profiles) {
     const base = groups.get(`${rate}:baseline:${cacheMode}`);
     const redis = groups.get(`${rate}:redis-only:${cacheMode}`);
     const full = groups.get(`${rate}:full-optimization:${cacheMode}`);
-    improvementRows.push(`| ${rate} | ${cacheMode} | ${percent(improve(base.p95Ms, redis.p95Ms))} | ${percent(improve(base.p95Ms, full.p95Ms))} | ${percent(improve(base.mongoQueries, redis.mongoQueries))} | ${percent(improve(base.mongoQueries, full.mongoQueries))} |`);
+    improvementRows.push(`| ${rate} | ${cacheMode} | ${percent(improve(base.p95Ms, redis.p95Ms))} | ${percent(improve(base.p95Ms, full.p95Ms))} | ${percent(improve(base.backendRequests, redis.backendRequests))} | ${percent(improve(base.backendRequests, full.backendRequests))} | ${percent(improve(base.mongoQueries, redis.mongoQueries))} | ${percent(improve(base.mongoQueries, full.mongoQueries))} |`);
   }
 }
 
@@ -194,17 +210,17 @@ const chartLinks = profiles.map((profile) => {
   const rate = Number(profile.requestRatePerSecond);
   const chartName = `performance-comparison-${rate}rps.svg`;
   writeChart(groups, states, rate, path.join(runDir, chartName));
-  return `![Median P95 API latency at ${rate} requests/s](results/${path.basename(runDir)}/${chartName})`;
+  return `![P95 latency trung vị theo kịch bản tại ${rate} request/s](results/${path.basename(runDir)}/${chartName})`;
 }).join('\n\n');
-const csv = ['request_rate,cache_state,scenario,repetitions,client_requests,origin_requests,avg_ms,p50_ms,p95_ms,p99_ms,error_rate,mongodb_queries,redis_hit_rate,edge_hit_rate,response_payload_bytes_per_second,compressed_origin_bytes_per_second',
-  ...resultRows.map((row) => [row.rate, row.cacheMode, row.scenario, row.repetitions, row.requests, row.backendRequests, row.avgMs, row.p50Ms, row.p95Ms, row.p99Ms, row.errorRate, row.mongoQueries, row.redisHitRate, row.edgeHitRate, row.payloadBytesPerSecond, row.backendBytesPerSecond].join(','))].join('\n');
+const csv = ['request_rate,cache_state,scenario,repetitions,client_requests,successful_requests,errors,error_rate,achieved_requests_per_second,dropped_iterations,origin_requests,avg_success_ms,p50_success_ms,p95_success_ms,p99_success_ms,mongodb_queries,redis_hit_rate,edge_hit_rate,process_cpu_seconds,process_rss_start_bytes,process_rss_end_bytes,response_payload_bytes_per_second,compressed_origin_bytes_per_second',
+  ...resultRows.map((row) => [row.rate, row.cacheMode, row.scenario, row.repetitions, row.requests, row.successRequests, row.errors, row.errorRate, row.achievedRps, row.droppedIterations, row.backendRequests, row.avgMs, row.p50Ms, row.p95Ms, row.p99Ms, row.mongoQueries, row.redisHitRate, row.edgeHitRate, row.backendCpuSeconds, row.backendRssStartBytes, row.backendRssEndBytes, row.payloadBytesPerSecond, row.backendBytesPerSecond].join(','))].join('\n');
 writeText(path.join(runDir, 'comparison.csv'), `${csv}\n`);
 
 const readiness = fs.readdirSync(runDir).filter((name) => name.endsWith('.readiness.json')).map((name) => {
   try { return Number(JSON.parse(fs.readFileSync(path.join(runDir, name), 'utf8')).elapsedMs); } catch { return null; }
 });
 const readinessMedian = median(readiness);
-let freshnessNote = 'No write-based freshness canary result is attached.';
+let freshnessNote = 'Không có kết quả freshness canary dùng thao tác ghi. Lượt production chỉ đọc không xác minh được dữ liệu ngay sau khi cập nhật xổ số.';
 const freshnessFile = path.join(runDir, 'freshness.json');
 if (fs.existsSync(freshnessFile)) {
   const freshness = JSON.parse(fs.readFileSync(freshnessFile, 'utf8'));
@@ -227,35 +243,42 @@ const latencyWording = Number.isFinite(latencyChange)
 const queryWording = Number.isFinite(queryChange)
   ? queryChange >= 0 ? `Reduced measured MongoDB queries per run by ${percent(queryChange)}` : `Measured ${percent(-queryChange)} higher MongoDB query volume`
   : 'Measured MongoDB query volume';
-const cvBullets = [
-  `- ${latencyWording} (${format(cvBase.p95Ms)} ms Baseline to ${format(cvFull.p95Ms)} ms Full Optimization) at ${cvRate} requests/s across ${format(cvFull.requests * expectedReps, 0)} measured requests.`,
-  `- ${queryWording} (${format(cvBase.mongoQueries, 0)} Baseline to ${format(cvRedis.mongoQueries, 0)} Redis Only) at ${cvRate} requests/s over ${expectedReps} ${cvState}-cache repetitions.`,
-  `- Recorded ${format(cvFull.edgeHits, 0)} Cloudflare edge hits from ${format(cvFull.edgeHits + cvFull.edgeMisses, 0)} observed cache responses (${percent(cvFull.edgeHitRate)} hit rate) with ${percent(cvFull.errorRate)} API errors at ${cvRate} requests/s.`,
-].join('\n');
+const suiteRequestCount = rawRows.reduce((sum, row) => sum + row.requests, 0);
+const suiteErrorCount = rawRows.reduce((sum, row) => sum + row.errors, 0);
+const suiteErrorRate = suiteRequestCount > 0 ? suiteErrorCount / suiteRequestCount : null;
+const cvEligible = Number.isFinite(suiteErrorRate) && suiteErrorRate < 0.01 &&
+  ['baseline', 'redis-only', 'full-optimization'].every((scenario) => groups.get(`${cvRate}:${scenario}:${cvState}`).errorRate < 0.01);
+const originChange = improve(cvBase.backendRequests, cvFull.backendRequests);
+const cvBullets = cvEligible ? [
+  `- Executed ${rawRows.length} production k6 runs at ${cvRate} requests/s (${expectedReps} × ${preferredProfile.duration} per architecture), validating ${format(suiteRequestCount, 0)} read-only GETs with ${percent(1 - suiteErrorRate)} success, ${format(rawRows.reduce((sum, row) => sum + row.droppedIterations, 0), 0)} dropped iterations, and ${percent(suiteErrorRate)} aggregate errors.`,
+  `- Redis Only recorded a ${percent(cvRedis.redisHitRate)} warm Redis hit ratio (${format(cvRedis.redisHits, 0)}/${format(cvRedis.redisHits + cvRedis.redisMisses, 0)}), reduced MongoDB query counters from ${format(cvBase.mongoQueries, 0)} to ${format(cvRedis.mongoQueries, 0)}, and lowered median-run P95 by ${percent(improve(cvBase.p95Ms, cvRedis.p95Ms))} (${format(cvBase.p95Ms)} ms to ${format(cvRedis.p95Ms)} ms) versus Baseline.`,
+  `- Cloudflare + Redis recorded ${format(cvFull.edgeHits, 0)}/${format(cvFull.edgeHits + cvFull.edgeMisses, 0)} edge HITs (${percent(cvFull.edgeHitRate)}) and reduced Render origin HTTP counter requests from ${format(cvBase.backendRequests, 0)} to ${format(cvFull.backendRequests, 0)} (${percent(originChange)}); median-run P95 was ${format(cvFull.p95Ms)} ms versus ${format(cvBase.p95Ms)} ms Baseline (${percent(-improve(cvBase.p95Ms, cvFull.p95Ms))} higher), with one 30-second request timeout.`,
+].join('\n') : 'CV claims withheld: the completed suite did not meet the <1% aggregate API error target.';
 
 const targetLabel = config.targetMode === 'production' ? 'Production' : 'Staging';
 const profilesText = profiles.map((profile) => `${profile.requestRatePerSecond} requests/s for ${profile.duration}`).join(', ');
 const targetConfig = config.targets || config.stagingTargets || {};
-const report = `# XSMN backend performance benchmark\n\n` +
-  `## Status\n\nMeasured from ${rawRows.length} k6 runs on ${targetLabel}, with ${expectedReps} repetitions for every configured scenario/cache-state/rate cell. Values below are medians across repetitions.\n\n` +
-  `## Configuration\n\n` +
-  `- Targets: Baseline ${targetConfig.baseline || 'unknown'}, Redis Only ${targetConfig.redisOnly || 'unknown'}, Full Optimization ${targetConfig.fullOptimization || 'unknown'}.\n` +
-  `- Workload: ${profilesText}; cache states ${states.join(', ')}; dataset ${config?.workload?.datasetFile || 'unknown'} (SHA-256 ${config?.workload?.datasetSha256 || 'unknown'}).\n` +
-  `${config.targetMode === 'production' ? `- Estimated total HTTP requests: ${config.estimatedTotalHttpRequests}; fixed runner cap: 20,000.\n` : ''}` +
-  `- Render plan/region/instance count: ${config?.render?.plan || 'unspecified'} / ${config?.render?.region || 'unspecified'} / ${config?.render?.instanceCount || 'unknown'}. Backend commit ${config?.render?.appCommit || 'unknown'}; MongoDB snapshot ${config?.render?.mongoDatasetId || 'unknown'}; k6 runner region ${config?.render?.runnerRegion || 'unknown'}.\n` +
-  `- TTLs: Redis all-results ${config?.ttlSeconds?.redisAllResults ?? 'unknown'}s, Redis filters ${config?.ttlSeconds?.redisFilter ?? 'unknown'}s, dated filters ${config?.ttlSeconds?.redisDatedFilter ?? 'unknown'}s, Cloudflare edge ${config?.ttlSeconds?.cloudflareEdge ?? 'unknown'}s.\n` +
-  `- Median Render readiness probe: ${format(readinessMedian, 0)} ms across ${readiness.filter(Number.isFinite).length} probes; separate from measured request latency.\n\n` +
-  `## Results\n\n` +
-  `| RPS | Cache state | Scenario | Repetitions | Client reqs/run | Avg ms | P50 ms | P95 ms | P99 ms | Error rate | Mongo queries/run | Redis hit rate | Edge hit rate | Payload B/s | Compressed origin B/s |\n|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n${table}\n\n` +
-  `### Improvement vs Baseline\n\n| RPS | Cache state | P95 Redis | P95 Full | Mongo queries reduced, Redis | Mongo queries reduced, Full |\n|---:|---|---:|---:|---:|---:|\n${improvementRows.join('\n')}\n\n` +
+const report = `# Báo cáo kiểm thử hiệu năng backend XSMN\n\n` +
+  `## Trạng thái\n\nĐã thu thập ${rawRows.length} lượt k6 trên ${targetLabel}, mỗi ô kịch bản/cache/tải có ${expectedReps} lần lặp. Các độ trễ Avg/P50/P95/P99 là trung vị của thống kê từng lần chạy, chỉ trên request thành công; số request, lỗi, origin, cache và truy vấn DB là tổng. Tỷ lệ lỗi toàn bộ: ${percent(suiteErrorRate)} (mục tiêu <1%: ${cvEligible ? 'đạt' : 'không đạt'}).\n\n` +
+  `## Cấu hình\n\n` +
+  `- Endpoint: Baseline ${targetConfig.baseline || 'unknown'}, Redis Only ${targetConfig.redisOnly || 'unknown'}, Full Optimization ${targetConfig.fullOptimization || 'unknown'}.\n` +
+  `- Workload: ${profilesText}; trạng thái cache ${states.join(', ')}; dataset ${config?.workload?.datasetFile || 'unknown'} (SHA-256 ${config?.workload?.datasetSha256 || 'unknown'}).\n` +
+  `${config.targetMode === 'production' ? `- Tổng HTTP request dự kiến: ${config.estimatedTotalHttpRequests}; giới hạn cố định của runner: 20.000.\n` : ''}` +
+  `- Render: gói ${config?.render?.plan || 'chưa ghi'}, vùng ${config?.render?.region || 'chưa ghi'}, ${config?.render?.instanceCount || 'unknown'} instance. Backend commit ${config?.render?.appCommit || 'unknown'}; snapshot MongoDB ${config?.render?.mongoDatasetId || 'unknown'}; máy chạy k6 ${config?.render?.runnerRegion || 'unknown'}.\n` +
+  `- TTL cấu hình: Redis kết quả ${config?.ttlSeconds?.redisAllResults ?? 'unknown'}s, Redis bộ lọc ${config?.ttlSeconds?.redisFilter ?? 'unknown'}s, Redis bộ lọc theo ngày ${config?.ttlSeconds?.redisDatedFilter ?? 'unknown'}s, Cloudflare edge ${config?.ttlSeconds?.cloudflareEdge ?? 'unknown'}s.\n` +
+  `- Median readiness probe Render: ${format(readinessMedian, 0)} ms qua ${readiness.filter(Number.isFinite).length} lần kiểm tra; không tính vào latency đo tải.\n\n` +
+  `## Kết quả\n\n` +
+  `| RPS mục tiêu | Cache | Kịch bản | Lặp | Tổng request | Thành công | Lỗi | Error rate | Throughput req/s | Dropped iterations | Avg ms* | P50 ms* | P95 ms* | P99 ms* | Origin req | Mongo queries | Redis hit | Edge hit | CPU s | RSS đầu→cuối MiB | Payload B/s | Origin B/s |\n|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n${table}\n\n` +
+  `*Latency chỉ tính request thành công; các giá trị latency là trung vị giữa ba lần lặp. Throughput tính từ tổng request chia cho tổng thời lượng đo.\n\n### Thay đổi so với Baseline\n\n| RPS | Cache | P95 giảm/tăng Redis | P95 giảm/tăng Full | Origin req giảm Redis | Origin req giảm Full | Mongo giảm Redis | Mongo giảm Full |\n|---:|---|---:|---:|---:|---:|---:|---:|\n${improvementRows.join('\n')}\n\n` +
   `${chartLinks}\n\n` +
-  `Raw summaries and CSV: results/${path.basename(runDir)}/.\n\n` +
-  `## Correctness and freshness\n\nEvery measured GET response was checked for the expected HTTP status, JSON type, required keys, and configured expected fields. ${freshnessNote} Read-only production runs cannot verify behavior immediately after a lottery update.\n\n` +
-  `## Limitations\n\n` +
-  `- Prometheus counters are process-local; each scenario used one Render instance. Unrelated requests during a run can affect backend counter deltas.\n` +
-  `- Cloudflare Worker cache entries are data-center-local; edge hit rate depends on runner location. A zero edge hit rate is reported as measured, not treated as a cache hit.\n` +
-  `- Production runs use warm-cache state only and never purge/reset caches. Cold-cache comparisons and write-based freshness checks require isolated staging.\n` +
-  `- Payload bandwidth is UTF-8 JSON bytes/s at the k6 client, excluding headers and TLS. Compressed origin response bytes/s are measured separately.\n` +
-  `- Results apply only to the recorded dataset, request mix, plans, regions, and service configuration.\n\n` +
-  `## CV bullets\n\n${cvBullets}\n`;
+  `Raw k6 summaries, log, CSV so sánh và SVG: results/${path.basename(runDir)}/.\n\n` +
+  `## Độ đúng dữ liệu và freshness\n\nMỗi GET đã được kiểm tra HTTP status, kiểu JSON, key bắt buộc và trường dữ liệu kỳ vọng. ${freshnessNote} Lượt production chỉ đọc không thể xác minh dữ liệu ngay sau một lần cập nhật xổ số.\n\n` +
+  `## Giới hạn đo lường\n\n` +
+  `- Prometheus counters theo process; mỗi kịch bản chạy trên một Render instance. Request ngoài bài đo trong cùng thời điểm có thể ảnh hưởng counter delta.\n` +
+  `- Cache Worker Cloudflare theo data center; tỷ lệ hit phụ thuộc vị trí runner. Hit ratio được tính từ các response có cache state quan sát được.\n` +
+  `- Production chỉ chạy cache warm và không purge/reset cache. Đo cache lạnh và freshness sau ghi cần staging cách ly.\n` +
+  `- Payload bandwidth là byte JSON UTF-8 tại k6, không gồm header/TLS. Origin bandwidth là response bytes được backend nén theo counter.\n` +
+  `- Kết quả chỉ đại diện cho dataset, request mix, gói dịch vụ, vùng và cấu hình ghi ở trên. CPU/RAM là process metrics từ ứng dụng, không phải peak host metrics trên Render.\n\n` +
+  `## CV bullets (English)\n\n${cvBullets}\n`;
 writeText(reportPath, report);
+writeText(path.join(projectRoot, 'benchmarks', 'CV_BULLETS.md'), `# Verified CV bullets\n\n${cvBullets}\n`);

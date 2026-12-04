@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-12-04T13:24:42Z",
+  "scope": "Read-only production connectivity and Cloudflare cache preflight; this is not a k6 load run.",
+  "render": {
+    "url": "https://xsmn-5jbi.onrender.com/api/results?page=1&limit=5",
+    "method": "GET",
+    "status": 200,
+    "dnsMs": 54.551,
+    "tcpConnectMs": 112.710,
+    "tlsHandshakeMs": 449.607,
+    "timeToFirstByteMs": 560.728,
+    "totalMs": 560.887,
+    "bodyBytes": 3933,
+    "remoteIp": "216.24.57.16"
+  },
+  "cloudflareWorker": {
+    "url": "https://long-queen-5b3a.levanan1902006.workers.dev/api/results?page=1&limit=5",
+    "method": "GET",
+    "status": 200,
+    "dnsMs": 80.955,
+    "tcpConnectMs": 170.797,
+    "tlsHandshakeMs": 293.728,
+    "timeToFirstByteMs": 1076.039,
+    "totalMs": 1076.110,
+    "bodyBytes": 3933,
+    "remoteIp": "104.21.22.122"
+  },
+  "postTtlChangeEvidence": "cloudflare-ttl-post-change.json",
+  "conclusion": "Direct Render and Worker returned HTTP 200. Three subsequent Worker GETs on SIN reported Cache-Control max-age=300 and CF-Cache-Status HIT with matching body SHA-256. Worker probe latency varied from 711 ms to 3494 ms; this small sample does not establish load performance or cause."
+}

@@ -60,7 +60,7 @@ export REPEATS=3
 
 Also set the plan, region, instance count, deployed commit, dataset identity, and runner region variables shown in the staging instructions. Keep `BASELINE_URL` and `REDIS_ONLY_URL` on the same direct origin. Production mode refuses a missing explicit opt-in, a host absent from the allowlist, cold cache state, non-result dataset paths, or required backend metrics not deployed. Its default profile is only `1:30s`; set a higher profile list only after verifying provider quotas and current usage. Do not use `BENCHMARK_CONTROL_TOKEN` in production.
 
-The supplied production Worker returned `CF-Cache-Status: DYNAMIC` and `X-Cache: MISS` in two identical read-only probes on 2026-12-04. Investigate the deployed Worker/cache policy before treating it as an active edge-cache scenario. The staging Worker source in this repository is a separate test implementation and does not prove the production Worker is configured the same way.
+Initial production probes on 2026-12-04 returned `CF-Cache-Status: DYNAMIC` and `X-Cache: MISS`. After the user changed the edge TTL, three identical GET probes observed `Cache-Control: public, max-age=300`, `CF-Cache-Status: HIT`, and increasing `Age`; the later official 10 RPS comparison used the prior observed 10-second edge TTL and recorded a 90.68% hit ratio. A subsequent 20 RPS attempt after the TTL change was interrupted by client TCP errors and is retained only as partial evidence. These runtime headers demonstrate observed edge hits, but the production Worker source, cache key and invalidation logic were not available for source-level review. See `results/20261204T132442Z/`, `results/20261204T123842Z/` and `results/20261204T135925Z/`.
 
 ## Configure and run
 
@@ -143,3 +143,39 @@ The process-local metric deltas assume one Render instance and no unrelated traf
 - `BENCHMARK_ENV` must be exactly `staging` for Redis bypass and the token-protected cache-reset endpoint to be available. Defaults leave production caching behavior enabled.
 - Production mode is GET-only, warm-cache-only, and makes no cache-reset or Cloudflare-purge request. Do not use production mutations, scheduler tokens, deploy hooks, or staging control tokens in benchmark configuration.
 - Check all provider quotas/current usage before load runs. If usage is unavailable, restrict activity to low-volume read-only diagnostics.
+
+## Reproduce the published 10 RPS production comparison
+
+The published official comparison is in `results/20261204T123842Z/`. It used the current production API with warm caches, 10 requests/s for 60 seconds, three repetitions per architecture, 20 preallocated VUs and 50 maximum VUs. The dataset SHA-256 is `b6a1ce254f29c831d7908681f6245d9308bd0dd5d462c0ec20ae0cf99a9195f9`. Only read-only GET requests are issued. The recorded run estimated 5,508 total HTTP requests including warm-up, readiness and metric scrapes; the API workload itself contained 5,405 measured requests.
+
+Before any repeat, verify current Render, Upstash, Atlas and Cloudflare quotas, confirm the exact deployed backend supports the benchmark metrics and request-scoped bypass, and obtain authorization for that bounded production run. Do not run against production if the service is unstable or quota cannot be verified. The following is documentation only; it does not grant production authorization.
+
+Use Git Bash or WSL from the repository root, with `k6`, `curl` and Node.js installed. Configure a fresh, high-entropy benchmark token on the Render service only for the approved run. Changing Render environment variables can restart the service. Never save the token in this repository, a tracked `.env` file, terminal transcript or run artifacts.
+
+```bash
+export BENCHMARK_TARGET_MODE=production
+export ALLOW_PRODUCTION_BENCHMARK=true
+export PRODUCTION_HOST_ALLOWLIST=xsmn-5jbi.onrender.com,long-queen-5b3a.levanan1902006.workers.dev
+export BASELINE_URL=https://xsmn-5jbi.onrender.com
+export REDIS_ONLY_URL=https://xsmn-5jbi.onrender.com
+export FULL_OPTIMIZATION_URL=https://long-queen-5b3a.levanan1902006.workers.dev
+export LOAD_PROFILES=10:60s
+export REPEATS=3
+export PREALLOCATED_VUS=20
+export MAX_VUS=50
+export RECOVERY_SECONDS=30
+export DATASET=benchmarks/datasets/production-read-only.sample.json
+export BENCHMARK_RENDER_PLAN=Free
+export BENCHMARK_RENDER_REGION=REPLACE_WITH_VERIFIED_RENDER_REGION
+export BENCHMARK_RUNNER_REGION=local-machine-vietnam
+export BENCHMARK_APP_COMMIT=REPLACE_WITH_VERIFIED_DEPLOYED_BACKEND_COMMIT
+export BENCHMARK_MONGO_DATASET_ID=REPLACE_WITH_VERIFIED_DATASET_SNAPSHOT
+
+read -rsp 'Temporary benchmark token: ' BENCHMARK_PRODUCTION_TOKEN
+export BENCHMARK_PRODUCTION_TOKEN
+printf '\n'
+bash benchmarks/run-benchmark.sh
+unset BENCHMARK_PRODUCTION_TOKEN ALLOW_PRODUCTION_BENCHMARK PRODUCTION_HOST_ALLOWLIST
+```
+
+Replace the `REPLACE_WITH_...` values with verified service metadata before running. The recorded DNS pointed to `gcp-us-west1-1`, but the Render service region was not independently confirmed; fill in the region from the service dashboard rather than treating the DNS name as proof. The runner fixes production to warm-cache GETs, requires explicit host allowlists, limits each production cell to 20 RPS and 60 seconds, caps estimated requests at 20,000, and records each k6 summary and failure. After an approved run, remove `ALLOW_PRODUCTION_BENCHMARK`, the production host allowlist and the temporary token from Render, then verify the backend configuration is disabled. A local `unset` only clears the current shell; it does not revoke a token or change variables configured remotely.

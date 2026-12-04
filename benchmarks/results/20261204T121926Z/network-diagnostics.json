@@ -1,0 +1,156 @@
+{
+  "capturedAt": "2026-12-04T19:30:00+07:00",
+  "k6Version": "v2.2.0",
+  "localPlatform": "Windows native k6; Docker not installed; WSL denied with E_ACCESSDENIED",
+  "proxyEnvironment": {
+    "HTTPS_PROXY": "http://127.0.0.1:9",
+    "state": "No listener at the proxy endpoint; direct Node HTTPS ignores these variables",
+    "ALL_PROXY": "http://127.0.0.1:9",
+    "HTTP_PROXY": "http://127.0.0.1:9"
+  },
+  "dns": {
+    "aRecords": [
+      "216.24.57.18",
+      "216.24.57.16"
+    ],
+    "chain": [
+      "xsmn-5jbi.onrender.com",
+      "gcp-us-west1-1.origin.onrender.com",
+      "gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net"
+    ]
+  },
+  "curl": {
+    "powershellHttp": {
+      "noProxyTls": "HttpRequestException: SSL connection could not be established"
+    },
+    "noProxy": {
+      "tcpMs": 44,
+      "httpStatus": 0,
+      "tls": "Schannel SEC_E_NO_CREDENTIALS",
+      "remote": "216.24.57.16"
+    },
+    "defaultProxy": {
+      "exitCode": 7,
+      "seconds": 2.02,
+      "error": "Could not connect to 127.0.0.1:9"
+    }
+  },
+  "nodeDirectProbes": [
+    {
+      "results": {
+        "bytes": 3933,
+        "sha256": "bf384394c9fb3cf6ab8e04c22010c8a875cef10c853f9ecc7badfc4377ccf201",
+        "dnsMs": 16.05,
+        "tlsEventMs": 85.88,
+        "tcpEventMs": 46.99,
+        "totalMs": 262.23,
+        "status": 200
+      },
+      "health": {
+        "dnsMs": 168.26,
+        "totalMs": 368.54,
+        "tcpEventMs": 204.73,
+        "tlsEventMs": 244.08,
+        "status": 200
+      },
+      "metrics": {
+        "redisAndMongoFamiliesPresent": true,
+        "totalMs": 277.97,
+        "bytes": 29734,
+        "status": 200
+      },
+      "round": 1
+    },
+    {
+      "results": {
+        "bytes": 3933,
+        "sha256": "bf384394c9fb3cf6ab8e04c22010c8a875cef10c853f9ecc7badfc4377ccf201",
+        "dnsMs": 2.07,
+        "tlsEventMs": 69.87,
+        "tcpEventMs": 33.07,
+        "totalMs": 249.67,
+        "status": 200
+      },
+      "health": {
+        "dnsMs": 2.22,
+        "totalMs": 350.96,
+        "tcpEventMs": 33.82,
+        "tlsEventMs": 71.21,
+        "status": 200
+      },
+      "metrics": {
+        "redisAndMongoFamiliesPresent": true,
+        "totalMs": 360.94,
+        "bytes": 29764,
+        "status": 200
+      },
+      "round": 2
+    },
+    {
+      "results": {
+        "bytes": 3933,
+        "sha256": "bf384394c9fb3cf6ab8e04c22010c8a875cef10c853f9ecc7badfc4377ccf201",
+        "dnsMs": 2.22,
+        "tlsEventMs": 152.14,
+        "tcpEventMs": 34.44,
+        "totalMs": 245.93,
+        "status": 200
+      },
+      "health": {
+        "dnsMs": 2.53,
+        "totalMs": 165.03,
+        "tcpEventMs": 33.6,
+        "tlsEventMs": 73.15,
+        "status": 200
+      },
+      "metrics": {
+        "redisAndMongoFamiliesPresent": true,
+        "totalMs": 160.12,
+        "bytes": 29752,
+        "status": 200
+      },
+      "round": 3
+    }
+  ],
+  "previousAttempt": {
+    "waitingMs": {
+      "p99": 392.402,
+      "max": 409.598,
+      "avg": 153.49,
+      "p95": 343.171
+    },
+    "apiRequests": 23,
+    "httpFailures": 1,
+    "summaryFile": "baseline-warm-r1-1.json",
+    "droppedIterations": 0,
+    "successes": 22,
+    "runId": "20261204T100522Z",
+    "testDurationMs": 24224.6642,
+    "apiErrors": 1,
+    "apiErrorRate": 0.043478,
+    "tlsHandshakeMs": {
+      "p99": 141.45,
+      "max": 141.566,
+      "avg": 45.043,
+      "p95": 118.254
+    },
+    "consoleError": "TCP connect timeout to 216.24.57.16:443 (ConnectEx; host did not respond)",
+    "httpDurationMs": {
+      "p99": 392.843,
+      "max": 410.178,
+      "avg": 156.025,
+      "min": 0,
+      "p95": 343.484
+    },
+    "httpRequests": 31,
+    "connectMs": {
+      "p99": 237.334,
+      "max": 269.031,
+      "avg": 43.114,
+      "p95": 135.282
+    },
+    "errorCodeInRawSummary": null
+  },
+  "renderLogsCorrelation": "Could not inspect retained Render logs for the exact prior timestamp: no Render connector and isolated browser session required sign-in. Successful k6 teardowns in the new gates verify the backend process did not restart during those gates.",
+  "assessment": "The localhost proxy definitely breaks default curl, but does not explain the earlier k6 error because k6 reported a direct remote IP. Earlier summary lacks per-request error_code. Current direct Node probes and k6 1/5/10 RPS runs succeeded. The old event is consistent with an intermittent TCP path interruption; backend overload is not established."
+}
