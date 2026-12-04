@@ -19,7 +19,7 @@
       "requiredKeys": ["data", "pagination"],
       "expected": {
         "pagination": { "page": 1, "limit": 5, "total": 1 },
-        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+        "data": [{ "date": "2026-11-28T00:00:00.000Z", "region": "mien-nam" }]
       },
       "minArrayLength": 1,
       "arrayPath": "data"
@@ -32,7 +32,7 @@
       "requiredKeys": ["data", "pagination"],
       "expected": {
         "pagination": { "page": 1, "limit": 5, "total": 1 },
-        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+        "data": [{ "date": "2026-11-28T00:00:00.000Z", "region": "mien-nam" }]
       },
       "minArrayLength": 1,
       "arrayPath": "data"
@@ -45,7 +45,7 @@
       "requiredKeys": ["data", "pagination"],
       "expected": {
         "pagination": { "page": 1, "limit": 5, "total": 1 },
-        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+        "data": [{ "date": "2026-11-28T00:00:00.000Z", "region": "mien-nam" }]
       },
       "minArrayLength": 1,
       "arrayPath": "data"
@@ -58,7 +58,7 @@
       "requiredKeys": ["data", "pagination"],
       "expected": {
         "pagination": { "page": 1, "limit": 5, "total": 1 },
-        "data": [{ "date": "2026-11-29T00:00:00Z", "region": "mien-nam" }]
+        "data": [{ "date": "2026-11-29T00:00:00.000Z", "region": "mien-nam" }]
       },
       "minArrayLength": 1,
       "arrayPath": "data"

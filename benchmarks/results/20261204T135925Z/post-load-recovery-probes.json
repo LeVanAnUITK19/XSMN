@@ -1,0 +1,18 @@
+[
+  {
+    "target": "render",
+    "url": "https://xsmn-5jbi.onrender.com/api/results/health",
+    "method": "GET",
+    "curlExit": 0,
+    "elapsedMs": 339.81,
+    "curl": "status=200;dns=0.065250;tcp=0.099125;tls=0.153220;ttfb=0.266347;total=0.266489;bytes=2"
+  },
+  {
+    "target": "worker",
+    "url": "https://long-queen-5b3a.levanan1902006.workers.dev/api/results/health",
+    "method": "GET",
+    "curlExit": 0,
+    "elapsedMs": 4502.54,
+    "curl": "status=200;dns=0.077470;tcp=4.083946;tls=4.154638;ttfb=4.467889;total=4.468013;bytes=2"
+  }
+]

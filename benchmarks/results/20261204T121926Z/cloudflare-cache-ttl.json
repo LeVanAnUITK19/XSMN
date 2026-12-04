@@ -1,0 +1,34 @@
+{
+  "capturedAt": "2026-12-04T19:25+07:00",
+  "url": "https://long-queen-5b3a.levanan1902006.workers.dev/api/results?page=1&limit=5",
+  "method": "GET",
+  "responseBodySha256": "bf384394c9fb3cf6ab8e04c22010c8a875cef10c853f9ecc7badfc4377ccf201",
+  "sameConnection": true,
+  "pop": "SIN",
+  "cacheControl": "public, max-age=10",
+  "observations": [
+    {
+      "after": "initial",
+      "age": null,
+      "cfCacheStatus": "DYNAMIC",
+      "xCache": "MISS",
+      "status": 200
+    },
+    {
+      "after": "1s",
+      "age": "1",
+      "cfCacheStatus": "HIT",
+      "xCache": "MISS, HIT",
+      "status": 200
+    },
+    {
+      "after": "12.5s",
+      "age": null,
+      "cfCacheStatus": "DYNAMIC",
+      "xCache": "MISS",
+      "status": 200
+    }
+  ],
+  "effectiveTtlSeconds": 10,
+  "interpretation": "Observed a cache HIT within max-age and a MISS after expiry on the same SIN connection/PoP. Worker source was not accessible because dashboard required sign-in."
+}

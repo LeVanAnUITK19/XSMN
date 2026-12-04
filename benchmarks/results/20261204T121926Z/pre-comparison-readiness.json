@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-12-04T12:30:00.514Z",
+  "host": "https://xsmn-5jbi.onrender.com",
+  "mode": "direct Node HTTPS; no proxy",
+  "health": {
+    "status": 200,
+    "elapsedMs": 180,
+    "body": "OK"
+  },
+  "results": {
+    "status": 200,
+    "elapsedMs": 320,
+    "bytes": 3933,
+    "sha256": "bf384394c9fb3cf6ab8e04c22010c8a875cef10c853f9ecc7badfc4377ccf201",
+    "recordCount": 5,
+    "pagination": {
+      "page": 1,
+      "limit": 5,
+      "total": 246,
+      "totalPages": 50,
+      "hasNext": true
+    }
+  },
+  "metrics": {
+    "status": 200,
+    "elapsedMs": 174,
+    "bytes": 29886,
+    "requiredFamilies": {
+      "redis_cache_requests_total": true,
+      "mongodb_queries_total": true,
+      "process_cpu_seconds_total": true,
+      "process_resident_memory_bytes": true,
+      "process_start_time_seconds": true
+    },
+    "processStart": "1796377605"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "runId": "20261204T121926Z",
+  "createdAt": "2026-12-04T19:19:26.8100465+07:00",
+  "targetMode": "production",
+  "workload": {
+    "loadProfiles": [
+      {
+        "requestRatePerSecond": 1,
+        "duration": "60s"
+      },
+      {
+        "requestRatePerSecond": 5,
+        "duration": "60s"
+      },
+      {
+        "requestRatePerSecond": 10,
+        "duration": "60s"
+      }
+    ],
+    "cacheStates": [
+      "warm"
+    ],
+    "repetitionsPerCell": 1,
+    "preAllocatedVUs": 2,
+    "maxVUs": 10,
+    "datasetFile": "production-read-only.sample.json",
+    "datasetSha256": "b6a1ce254f29c831d7908681f6245d9308bd0dd5d462c0ec20ae0cf99a9195f9"
+  },
+  "targets": {
+    "redisOnly": "https://xsmn-5jbi.onrender.com",
+    "baseline": "https://xsmn-5jbi.onrender.com",
+    "fullOptimization": "https://long-queen-5b3a.levanan1902006.workers.dev"
+  },
+  "render": {
+    "mongoDatasetId": "lottery_app-246-records-2026-12-04",
+    "region": "singapore",
+    "plan": "free",
+    "runnerRegion": "local-machine-vietnam",
+    "instanceCount": 1,
+    "appCommit": "1748a92bfea8c3cdd444ca175ca99e163bf33bf3"
+  },
+  "ttlSeconds": {
+    "redisAllResults": 1800,
+    "redisFilter": 300,
+    "cloudflareEdge": 10,
+    "redisDatedFilter": 3600
+  },
+  "purpose": "Progressive Baseline gates at 1, 5, and 10 RPS; measured summaries preserved individually"
+}

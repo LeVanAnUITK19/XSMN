@@ -5,6 +5,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
+# The local shell currently advertises an unusable proxy at 127.0.0.1:9.
+# Use the direct route already checked by the read-only Node network probes.
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+export NO_PROXY='*' no_proxy='*'
+# Git Bash rewrites slash-prefixed environment values (for example /metrics)
+# when it launches native Windows executables such as k6.
+export MSYS_NO_PATHCONV=1
+
 TARGET_MODE="${BENCHMARK_TARGET_MODE:-staging}"
 if [[ "$TARGET_MODE" == "staging" ]]; then
   [[ "${BENCHMARK_STAGE_ACK:-}" == "staging-only" ]] || {
@@ -48,9 +56,15 @@ PREALLOCATED_VUS="${PREALLOCATED_VUS:-20}"
 MAX_VUS="${MAX_VUS:-100}"
 DATASET="${DATASET:-benchmarks/datasets/read-endpoints.sample.json}"
 HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-240}"
+RECOVERY_SECONDS="${RECOVERY_SECONDS:-30}"
 IDLE_BEFORE_COLD_START_SECONDS="${IDLE_BEFORE_COLD_START_SECONDS:-0}"
 CACHE_STATES="cold,warm"
 if [[ "$TARGET_MODE" == "production" ]]; then CACHE_STATES="warm"; fi
+
+if ! [[ "$RECOVERY_SECONDS" =~ ^[0-9]+$ ]] || (( RECOVERY_SECONDS > 300 )); then
+  echo "RECOVERY_SECONDS must be an integer from 0 to 300." >&2
+  exit 2
+fi
 
 if (( REPEATS < 3 )); then
   echo "REPEATS must be at least 3." >&2
@@ -103,7 +117,7 @@ if [[ "$TARGET_MODE" == "production" ]]; then
     ESTIMATED_TOTAL_REQUESTS=$((ESTIMATED_TOTAL_REQUESTS + rate * seconds * REPEATS * 3))
   done
   trial_count=$((REPEATS * PROFILE_COUNT * 3))
-  ESTIMATED_TOTAL_REQUESTS=$((ESTIMATED_TOTAL_REQUESTS + trial_count * DATASET_REQUEST_COUNT + trial_count * 7))
+  ESTIMATED_TOTAL_REQUESTS=$((ESTIMATED_TOTAL_REQUESTS + trial_count * DATASET_REQUEST_COUNT + trial_count * 8))
   if (( ESTIMATED_TOTAL_REQUESTS > 20000 )); then
     echo "Estimated production HTTP requests ($ESTIMATED_TOTAL_REQUESTS) exceed the fixed 20,000-request run budget." >&2
     exit 2
@@ -171,6 +185,7 @@ CACHE_STATES="$CACHE_STATES" \
 REPEATS="$REPEATS" \
 PREALLOCATED_VUS="$PREALLOCATED_VUS" \
 MAX_VUS="$MAX_VUS" \
+RECOVERY_SECONDS="$RECOVERY_SECONDS" \
 DATASET="$DATASET" \
 DATASET_LABEL="$DATASET_LABEL" \
 BASELINE_URL="$BASELINE_URL" \
@@ -201,6 +216,7 @@ const config = {
     repetitionsPerCell: Number(process.env.REPEATS),
     preAllocatedVUs: Number(process.env.PREALLOCATED_VUS),
     maxVUs: Number(process.env.MAX_VUS),
+    recoverySeconds: Number(process.env.RECOVERY_SECONDS),
     datasetFile: process.env.DATASET_LABEL,
     datasetSha256: createHash('sha256').update(fs.readFileSync(process.env.DATASET)).digest('hex'),
   },
@@ -254,8 +270,10 @@ run_trial() {
   fi
 
   echo "Running $scenario / $cache_mode / $rate requests/s for $duration / repetition $repetition of $REPEATS ($TARGET_MODE)."
-  BASE_URL="$url" \
+  local k6_status=0
+  if BASE_URL="$url" \
   METRICS_BASE_URL="$metrics_url" \
+  METRICS_ENDPOINT="/metrics" \
   BENCHMARK_TARGET_MODE="$TARGET_MODE" \
   BENCHMARK_STAGE_ACK="${BENCHMARK_STAGE_ACK:-}" \
   STAGING_HOST_ALLOWLIST="${STAGING_HOST_ALLOWLIST:-}" \
@@ -273,7 +291,18 @@ run_trial() {
   PREALLOCATED_VUS="$PREALLOCATED_VUS" \
   MAX_VUS="$MAX_VUS" \
   SUMMARY_PATH="$file_base.json" \
-  k6 run --include-system-env-vars --quiet benchmarks/benchmark.js
+  k6 run --include-system-env-vars --quiet --console-output "$file_base.log" benchmarks/benchmark.js; then
+    :
+  else
+    k6_status=$?
+  fi
+  printf '%s\n' "$k6_status" > "$file_base.exit-code.txt"
+  if (( RECOVERY_SECONDS > 0 )); then
+    echo "Recovery period: ${RECOVERY_SECONDS}s."
+    sleep "$RECOVERY_SECONDS"
+  fi
+  node benchmarks/readiness.mjs "${url%/}/api/results/health" 8 1 > "$file_base.recovery-readiness.json"
+  return "$k6_status"
 }
 
 for repetition in $(seq 1 "$REPEATS"); do
