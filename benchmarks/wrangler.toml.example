@@ -1,0 +1,14 @@
+name = "xsmn-staging-benchmark-edge"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+
+# Replace this with a staging-only custom domain in a Cloudflare zone you control.
+[[routes]]
+pattern = "benchmark-edge.example.com/*"
+custom_domain = true
+
+[vars]
+BACKEND_ORIGIN = "https://xsmn-backend-staging.onrender.com"
+BENCHMARK_MODE = "true"
+EDGE_TTL_SECONDS = "300"

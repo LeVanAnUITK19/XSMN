@@ -1,6 +1,7 @@
 import Result from "../models/results.js";
 import { saveResult as saveResultService } from "../services/saveResult.js";
-import redis from "../services/redis.js";
+import { invalidateResultCache, readResultCache, writeResultCache } from "../services/resultCache.js";
+import { recordMongoQuery } from "../monitoring/benchmarkMetrics.js";
 
 // ── Cache keys ────────────────────────────────────────────────────
 const CACHE_KEY = 'results:all:p1:l20';
@@ -28,16 +29,17 @@ export const getResults = async (req, res) => {
     const cacheKey = `results:all:p${page}:l${limit}`;
 
     // 1. Thử cache
-    const cached = await redis.get(cacheKey);
-    if (cached) {
-      return res.json(JSON.parse(cached));
+    const cached = await readResultCache(cacheKey, 'all', req);
+    if (cached.hit) {
+      return res.json(cached.value);
     }
 
     // 2. Cache miss → query MongoDB với limit
-    const [data, total] = await Promise.all([
-      Result.find().sort({ date: -1 }).skip(skip).limit(limit).lean(), // .lean() → plain JS object, nhẹ hơn Mongoose document
-      Result.countDocuments(),
-    ]);
+    recordMongoQuery('find');
+    const dataQuery = Result.find().sort({ date: -1 }).skip(skip).limit(limit).lean(); // .lean() → plain JS object, nhẹ hơn Mongoose document
+    recordMongoQuery('countDocuments');
+    const totalQuery = Result.countDocuments();
+    const [data, total] = await Promise.all([dataQuery, totalQuery]);
 
     const payload = {
       data,
@@ -50,10 +52,12 @@ export const getResults = async (req, res) => {
       },
     };
 
-    await redis.setex(cacheKey, CACHE_TTL, JSON.stringify(payload));
+    await writeResultCache(cacheKey, CACHE_TTL, payload, req);
 
     // Cache-Control: client/CDN cache 5 phút, stale-while-revalidate thêm 1 phút
-    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=60');
+    res.set('Cache-Control', req.benchmarkRedisBypass
+      ? 'private, no-store'
+      : 'public, max-age=300, stale-while-revalidate=60');
     res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -67,19 +71,20 @@ export const getResultByRegion = async (req, res) => {
     const { page, limit, skip } = parsePagination({ page: pageQ, limit: limitQ });
     const cacheKey = filterCacheKey({ region, date, page, limit });
 
-    const cached = await redis.get(cacheKey);
-    if (cached) {
-      return res.json(JSON.parse(cached));
+    const cached = await readResultCache(cacheKey, 'filter', req);
+    if (cached.hit) {
+      return res.json(cached.value);
     }
 
     const query = {};
     if (region) query.region = region;
     if (date)   query.date   = new Date(date);
 
-    const [data, total] = await Promise.all([
-      Result.find(query).sort({ date: -1 }).skip(skip).limit(limit).lean(),
-      Result.countDocuments(query),
-    ]);
+    recordMongoQuery('find');
+    const dataQuery = Result.find(query).sort({ date: -1 }).skip(skip).limit(limit).lean();
+    recordMongoQuery('countDocuments');
+    const totalQuery = Result.countDocuments(query);
+    const [data, total] = await Promise.all([dataQuery, totalQuery]);
 
     const payload = {
       data,
@@ -87,7 +92,7 @@ export const getResultByRegion = async (req, res) => {
     };
 
     const ttl = date ? FILTER_DATE_CACHE_TTL : FILTER_CACHE_TTL;
-    await redis.setex(cacheKey, ttl, JSON.stringify(payload));
+    await writeResultCache(cacheKey, ttl, payload, req);
 
     res.json(payload);
   } catch (err) {
@@ -102,19 +107,20 @@ export const getResultByProvince = async (req, res) => {
     const { page, limit, skip } = parsePagination({ page: pageQ, limit: limitQ });
     const cacheKey = filterCacheKey({ province, date, page, limit });
 
-    const cached = await redis.get(cacheKey);
-    if (cached) {
-      return res.json(JSON.parse(cached));
+    const cached = await readResultCache(cacheKey, 'filter-province', req);
+    if (cached.hit) {
+      return res.json(cached.value);
     }
 
     const query = {};
     if (province) query["provinces.province"] = province;
     if (date)     query.date = new Date(date);
 
-    const [data, total] = await Promise.all([
-      Result.find(query).sort({ date: -1 }).skip(skip).limit(limit).lean(),
-      Result.countDocuments(query),
-    ]);
+    recordMongoQuery('find');
+    const dataQuery = Result.find(query).sort({ date: -1 }).skip(skip).limit(limit).lean();
+    recordMongoQuery('countDocuments');
+    const totalQuery = Result.countDocuments(query);
+    const [data, total] = await Promise.all([dataQuery, totalQuery]);
 
     const payload = {
       data,
@@ -122,7 +128,7 @@ export const getResultByProvince = async (req, res) => {
     };
 
     const ttl = date ? FILTER_DATE_CACHE_TTL : FILTER_CACHE_TTL;
-    await redis.setex(cacheKey, ttl, JSON.stringify(payload));
+    await writeResultCache(cacheKey, ttl, payload, req);
 
     res.json(payload);
   } catch (err) {
@@ -133,10 +139,11 @@ export const getResultByProvince = async (req, res) => {
 // ── POST /api/results ─────────────────────────────────────────────
 export const createResult = async (req, res) => {
   try {
+    recordMongoQuery('create');
     const newData = await Result.create(req.body);
 
     // Xóa cache sau khi tạo record mới (giống PUT)
-    const deleted = await deleteCacheByPattern('results:*');
+    const deleted = await invalidateResultCache('results:*');
     console.log(`[cache] POST /results → invalidated ${deleted} keys`);
 
     res.status(201).json(newData);
@@ -144,23 +151,6 @@ export const createResult = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-
-// ── Helper: xóa cache theo pattern dùng SCAN (non-blocking) ──────
-// redis.keys() là O(N) blocking — block toàn bộ Redis khi keyspace lớn
-// redis.scan() incremental, không block, an toàn cho production
-async function deleteCacheByPattern(pattern) {
-  let cursor = '0';
-  let totalDeleted = 0;
-  do {
-    const [next, keys] = await redis.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
-    cursor = next;
-    if (keys.length > 0) {
-      await redis.del(...keys);
-      totalDeleted += keys.length;
-    }
-  } while (cursor !== '0');
-  return totalDeleted;
-}
 
 // ── PUT /api/results ──────────────────────────────────────────────
 export const saveResult = async (req, res) => {
@@ -170,7 +160,7 @@ export const saveResult = async (req, res) => {
 
     // Xóa tất cả cache liên quan khi có data mới
     // Dùng SCAN thay cho KEYS để tránh block Redis
-    const deleted = await deleteCacheByPattern('results:*');
+    const deleted = await invalidateResultCache('results:*');
     console.log(`[cache] PUT /results → invalidated ${deleted} keys`);
 
     res.json(result);

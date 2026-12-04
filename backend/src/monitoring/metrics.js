@@ -66,7 +66,7 @@ export const httpRequestSizeBytes = new client.Histogram({
 });
 
 // ------------------------------------------------------------------
-// 5. Response size (bytes) - đọc Content-Length response header
+// 5. Response body size (bytes) - captured from response chunks after compression
 // ------------------------------------------------------------------
 export const httpResponseSizeBytes = new client.Histogram({
   name: 'http_response_size_bytes',

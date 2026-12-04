@@ -1,0 +1,39 @@
+{
+  "description": "Copy and edit only for a reserved, disposable record in the isolated staging MongoDB dataset.",
+  "readPath": "/api/results/filter?region=mien-nam&date=2035-01-01&page=1&limit=20",
+  "expectedBefore": {
+    "data": [],
+    "pagination": { "page": 1, "limit": 20, "total": 0, "totalPages": 0 }
+  },
+  "writeBody": {
+    "date": "2035-01-01",
+    "region": "mien-nam",
+    "provinces": [
+      {
+        "province": "Benchmark Canary",
+        "full": {
+          "G8": ["12"],
+          "G7": ["345"],
+          "G6": ["1234", "2345", "3456"],
+          "G5": ["1234"],
+          "G4": ["123456", "234567", "345678", "456789", "567890", "678901", "789012"],
+          "G3": ["12345", "23456"],
+          "G2": ["12345"],
+          "G1": ["12345"],
+          "DB": ["123456"]
+        }
+      }
+    ]
+  },
+  "expectedAfter": {
+    "data": [
+      {
+        "region": "mien-nam",
+        "provinces": [
+          { "province": "Benchmark Canary" }
+        ]
+      }
+    ],
+    "pagination": { "page": 1, "limit": 20, "total": 1 }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "description": "Read-only production dataset validated on 2026-12-04; uses historical results and exact existing province labels.",
+  "requests": [
+    {
+      "name": "all-results-page-1",
+      "path": "/api/results?page=1&limit=5",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": { "pagination": { "page": 1, "limit": 5 } },
+      "minArrayLength": 5,
+      "arrayPath": "data"
+    },
+    {
+      "name": "region-filter-2026-11-28",
+      "path": "/api/results/filter?region=mien-nam&date=2026-11-28&page=1&limit=5",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": {
+        "pagination": { "page": 1, "limit": 5, "total": 1 },
+        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+      },
+      "minArrayLength": 1,
+      "arrayPath": "data"
+    },
+    {
+      "name": "province-tp-hcm-2026-11-28",
+      "path": "/api/results/filter-province?province=TP.%20HCM&date=2026-11-28&page=1&limit=5",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": {
+        "pagination": { "page": 1, "limit": 5, "total": 1 },
+        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+      },
+      "minArrayLength": 1,
+      "arrayPath": "data"
+    },
+    {
+      "name": "province-long-an-2026-11-28",
+      "path": "/api/results/filter-province?province=Long%20An&date=2026-11-28&page=1&limit=5",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": {
+        "pagination": { "page": 1, "limit": 5, "total": 1 },
+        "data": [{ "date": "2026-11-28T00:00:00Z", "region": "mien-nam" }]
+      },
+      "minArrayLength": 1,
+      "arrayPath": "data"
+    },
+    {
+      "name": "province-tien-giang-2026-11-29",
+      "path": "/api/results/filter-province?province=Ti%E1%BB%81n%20Giang&date=2026-11-29&page=1&limit=5",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": {
+        "pagination": { "page": 1, "limit": 5, "total": 1 },
+        "data": [{ "date": "2026-11-29T00:00:00Z", "region": "mien-nam" }]
+      },
+      "minArrayLength": 1,
+      "arrayPath": "data"
+    }
+  ]
+}

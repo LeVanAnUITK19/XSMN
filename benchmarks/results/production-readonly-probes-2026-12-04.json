@@ -1,0 +1,89 @@
+{
+  "evidenceType": "low-volume-read-only-diagnostic-not-a-load-benchmark",
+  "observedDate": "2026-12-04",
+  "directRenderOrigin": {
+    "urlHost": "xsmn-5jbi.onrender.com",
+    "path": "/api/results?page=1&limit=5",
+    "method": "GET",
+    "status": 200,
+    "singleSampleClientLatencyMs": 393.9,
+    "responseBodyBytesUtf8": 3933,
+    "responseBodySha256": "BF384394C9FB3CF6AB8E04C22010C8A875CEF10C853F9ECC7BADFC4377CCF201",
+    "records": 5,
+    "totalRecords": 246,
+    "firstRecordDate": "2026-12-03T00:00:00Z",
+    "cloudflareCacheStatus": "DYNAMIC",
+    "cacheControl": null
+  },
+  "cloudflareWorker": {
+    "urlHost": "long-queen-5b3a.levanan1902006.workers.dev",
+    "path": "/api/results?page=1&limit=5",
+    "method": "GET",
+    "repeatedRequests": 2,
+    "statusPerRequest": 200,
+    "responseBodySha256PerRequest": "BF384394C9FB3CF6AB8E04C22010C8A875CEF10C853F9ECC7BADFC4377CCF201",
+    "recordsPerResponse": 5,
+    "cloudflareCacheStatusPerRequest": "DYNAMIC",
+    "workerCacheHeaderPerRequest": "MISS",
+    "cacheControl": "public, max-age=10"
+  },
+  "metricsEndpoint": {
+    "path": "/metrics",
+    "status": 200,
+    "presentMetricFamilies": [
+      "http_requests_total",
+      "http_request_duration_seconds_count",
+      "http_response_bytes_total",
+      "process_resident_memory_bytes",
+      "nodejs_heap_size_used_bytes"
+    ],
+    "absentMetricFamilies": [
+      "redis_cache_requests_total",
+      "mongodb_queries_total"
+    ]
+  },
+  "renderAccountMetrics": {
+    "servicePlan": "free",
+    "region": "singapore",
+    "activeInstanceCountFromServiceMetadata": 1,
+    "sampleWindowUtc": "2026-12-04T06:21:30Z/2026-12-04T07:21:30Z",
+    "cpuLimit": 0.15,
+    "maxObservedCpu": 0.00504351,
+    "memoryLimitBytes": 536870900,
+    "maxObservedMemoryBytes": 88502270,
+    "bandwidthUsageSample": { "timestampUtc": "2026-12-04T07:00:00Z", "megabytes": 0.08404732 },
+    "httpRequestCountSeriesReturned": false,
+    "httpLatencySeriesReturned": false,
+    "note": "Provider metrics returned no HTTP request count or latency points in the queried window; this is current resource telemetry, not a monthly usage/quota check."
+  },
+  "atlasAccountMetrics": {
+    "projectName": "xsmn",
+    "clusterName": "Cluster1",
+    "clusterTier": "FREE",
+    "clusterState": "IDLE",
+    "region": "AP_EAST_1",
+    "mongoDBVersion": "8.0.39",
+    "database": "lottery_app",
+    "collectionCount": 1,
+    "documentCount": 246,
+    "dataSizeBytes": 304308,
+    "storageSizeBytes": 221184,
+    "indexCount": 6,
+    "indexSizeBytes": 593920,
+    "currentOperationsNetworkAndCpuUsageAvailableInConnectedTools": false,
+    "rollingSevenDayTransferUsageAvailableInConnectedTools": false,
+    "note": "Read-only Atlas metadata and dbStats snapshot. Database/index sizes describe stored data, not current utilization or remaining rolling transfer quota."
+  },
+  "validatedReadFilters": [
+    { "date": "2026-11-28", "region": "mien-nam", "province": "TP. HCM", "status": 200, "total": 1 },
+    { "date": "2026-11-28", "region": "mien-nam", "province": "Long An", "status": 200, "total": 1 },
+    { "date": "2026-11-29", "region": "mien-nam", "province": "Tiền Giang", "status": 200, "total": 1 }
+  ],
+  "interpretation": [
+    "Origin and Worker returned byte-identical result payloads in the observed probes.",
+    "Both repeated Worker responses reported DYNAMIC and MISS; these probes did not verify a Cloudflare edge hit.",
+    "The 393.9 ms latency is one client sample only and must not be described as average, percentile, or benchmark performance.",
+    "Redis and MongoDB benchmark counters are not deployed on the observed production service.",
+    "Atlas read-only metadata identifies a Free cluster with one collection and 246 documents; its current operations, network and rolling transfer usage were not available through the connected tools."
+  ]
+}

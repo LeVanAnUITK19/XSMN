@@ -1,0 +1,29 @@
+{
+  "description": "Public XSMN read endpoints. Add known staging values to expected for content-level checks.",
+  "requests": [
+    {
+      "name": "all-results-page-1",
+      "path": "/api/results?page=1&limit=20",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": { "pagination": { "page": 1, "limit": 20 } }
+    },
+    {
+      "name": "region-filter",
+      "path": "/api/results/filter?region=mien-nam&page=1&limit=20",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": { "pagination": { "page": 1, "limit": 20 } }
+    },
+    {
+      "name": "province-filter",
+      "path": "/api/results/filter-province?province=Ho%20Chi%20Minh&page=1&limit=20",
+      "expectedStatus": 200,
+      "expectedTopLevel": "object",
+      "requiredKeys": ["data", "pagination"],
+      "expected": { "pagination": { "page": 1, "limit": 20 } }
+    }
+  ]
+}

@@ -60,6 +60,28 @@ export function metricsMiddleware(req, res, next) {
 
   // Đo request size từ Content-Length header
   const reqContentLength = parseInt(req.headers['content-length'] || '0', 10);
+  let responseBodyBytes = 0;
+
+  // This middleware runs before compression(), so its wrappers observe the
+  // compressed chunks emitted by compression when a response is gzipped.
+  const originalWrite = res.write;
+  const originalEnd = res.end;
+  const measureChunk = (chunk, encoding) => {
+    if (chunk === undefined || chunk === null) return;
+    if (Buffer.isBuffer(chunk) || chunk instanceof Uint8Array) {
+      responseBodyBytes += chunk.byteLength;
+    } else if (typeof chunk === 'string') {
+      responseBodyBytes += Buffer.byteLength(chunk, typeof encoding === 'string' ? encoding : 'utf8');
+    }
+  };
+  res.write = function (chunk, ...args) {
+    measureChunk(chunk, args[0]);
+    return originalWrite.call(this, chunk, ...args);
+  };
+  res.end = function (chunk, ...args) {
+    measureChunk(chunk, args[0]);
+    return originalEnd.call(this, chunk, ...args);
+  };
 
   // Tăng in-progress gauge (route chưa biết lúc này, dùng placeholder)
   // → Update lại đúng route sau ở finish
@@ -74,9 +96,6 @@ export function metricsMiddleware(req, res, next) {
     // Tính duration (nanoseconds → seconds)
     const durationNs = process.hrtime.bigint() - startHrTime;
     const durationSec = Number(durationNs) / 1e9;
-
-    // Đo response size từ Content-Length response header
-    const resContentLength = parseInt(res.getHeader('content-length') || '0', 10);
 
     // --- Counter: tổng requests ---
     httpRequestsTotal.inc({ method, route, status_code: statusCode });
@@ -94,10 +113,10 @@ export function metricsMiddleware(req, res, next) {
       httpRequestBytesTotal.inc({ method, route }, reqContentLength);
     }
 
-    // --- Histogram + Counter: response size ---
-    if (resContentLength > 0) {
-      httpResponseSizeBytes.observe({ method, route, status_code: statusCode }, resContentLength);
-      httpResponseBytesTotal.inc({ method, route, status_code: statusCode }, resContentLength);
+    // --- Histogram + Counter: response body bytes (compressed when enabled) ---
+    if (responseBodyBytes > 0) {
+      httpResponseSizeBytes.observe({ method, route, status_code: statusCode }, responseBodyBytes);
+      httpResponseBytesTotal.inc({ method, route, status_code: statusCode }, responseBodyBytes);
     }
   });
 
