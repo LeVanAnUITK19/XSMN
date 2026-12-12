@@ -131,3 +131,19 @@ Quota của Render, Upstash, MongoDB Atlas và Cloudflare được người dùn
 ## CV bullets (English)
 
 Các bullet đã xuất riêng tại [`CV_BULLETS.md`](CV_BULLETS.md); chỉ dùng số liệu từ 9 lượt chạy chính thức, không dùng lượt dừng sớm.
+
+## Lượt kiểm chứng 20 RPS ngày 13/12/2026 (giờ Việt Nam)
+
+Đã hoàn tất 9 lượt đo 60 giây, ba lượt cho mỗi kiến trúc, tổng cộng **10.804 request thành công**, **0 lỗi**, **0 dropped iteration**. Raw summaries, raw k6 JSONL, CSV, biểu đồ, monitoring và báo cáo chi tiết nằm tại [results/20261212T174010Z/PERFORMANCE_REPORT_20RPS.md](results/20261212T174010Z/PERFORMANCE_REPORT_20RPS.md). Tên thư mục dùng UTC.
+
+| Kiến trúc | Avg (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Đạt mọi tiêu chí ở cả ba lượt |
+|---|---:|---:|---:|---:|---|
+| Baseline | 174,75 | 131,39 | 426,38 | 994,64 | Không |
+| Redis Only | 103,05 | 93,00 | 129,29 | 256,35 | Có |
+| Cloudflare + Redis | 123,69 | 182,18 | 215,65 | 243,77 | Không |
+
+Các cột latency là trung vị thống kê từng lượt, không phải percentile gộp của toàn bộ request. Baseline lượt 2 có P95 508,81 ms. Cloudflare lượt 2 có P95 917,41 ms và P99 1.683,88 ms. **Không chạy 30 RPS** vì điều kiện tăng tải chưa đạt. Đây không phải phép đo khả năng chịu tải tối đa.
+
+Redis HIT 3.602/3.602; Cloudflare HIT 3.588/3.601 (99,64%). Origin HTTP counter lần lượt là 3.601 / 3.603 / 13; MongoDB query counter là 7.202 / 0 / 0. Counter origin có thể gồm traffic ngoài benchmark. Backend không đổi process_start_time trong monitoring; probe hồi phục cuối trả 200.
+
+Lượt Baseline đầu bị dừng sớm do request-count threshold đánh giá trước khi đủ 60 giây đo, đã được giữ nguyên với hậu tố `baseline-warm-r20-1.*`. Harness chỉ sửa ngưỡng này thành đánh giá cuối lượt; các guard lỗi, dữ liệu, auth, giới hạn 20 RPS và quota giữ nguyên. Lượt chạy lại dùng hậu tố `-rerun` và không ghi đè bằng chứng cũ. Kết quả benchmark 10 RPS công bố phía trên được giữ riêng.

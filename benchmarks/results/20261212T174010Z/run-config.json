@@ -1,0 +1,24 @@
+{
+  "createdAt": "2026-12-12T17:41:24.2785819Z",
+  "rate": 20,
+  "durationSeconds": 60,
+  "repetitions": 3,
+  "cacheState": "warm",
+  "recoverySeconds": 30,
+  "measuredRequestsBudget": 10800,
+  "totalHttpBudget": 11100,
+  "runner": "same local Windows machine in Vietnam",
+  "backendCommit": "1748a92bfea8c3cdd444ca175ca99e163bf33bf3",
+  "renderPlan": "Free",
+  "renderRegion": "singapore (verified Render API)",
+  "backendInstances": 1,
+  "dataset": "production-read-only.sample.json",
+  "datasetSha256": "b6a1ce254f29c831d7908681f6245d9308bd0dd5d462c0ec20ae0cf99a9195f9",
+  "cloudflareObservedMaxAgeSeconds": 300,
+  "scenarios": [
+    "baseline",
+    "redis-only",
+    "full-optimization"
+  ],
+  "note": "Baseline pending locally available token. Official 10 RPS artifacts retained."
+}

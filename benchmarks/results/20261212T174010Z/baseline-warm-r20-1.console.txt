@@ -1,0 +1,1 @@
+time="2026-12-13T00:43:59+07:00" level=error msg="thresholds on metrics 'benchmark_api_requests' were crossed; at least one has abortOnFail enabled, stopping test prematurely"

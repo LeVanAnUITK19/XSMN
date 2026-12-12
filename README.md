@@ -88,4 +88,28 @@ Across the three architectures, k6 processed **5,405 API requests**: 5,404 succe
 
 These results are specific to the recorded dataset, request mix, warm-cache state, service plans, regions and runner location. Production Prometheus counters are process-local; the comparison used one Render instance, and unrelated traffic can affect counter deltas. The backend deployment SHA could not be independently read from the public endpoint. The production Worker source was not available for source-level review. The measured edge TTL was 10 seconds at test time; a later 20 RPS post-TTL attempt was interrupted and is kept as partial evidence, not used for these claims. See the full report for failed runs, raw evidence and measurement limitations.
 
+## Production follow-up benchmark (20 RPS)
+
+On December 13, 2026 (Vietnam time), the same three architectures completed **nine 60-second runs at 20 requests/s**, using the existing historical dataset and warm caches. All **10,804 measured API requests succeeded**, with **zero errors and zero dropped iterations**. The observed Cloudflare response TTL was 300 seconds. The deployed backend commit was independently confirmed through Render as `1748a92bfea8c3cdd444ca175ca99e163bf33bf3`, on a single Free instance in Singapore.
+
+| Scenario | Requests / successful | Avg | P50 | P95 | P99 | Passed every run's acceptance criteria |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline | 3,601 / 3,601 | 174.75 ms | 131.39 ms | 426.38 ms | 994.64 ms | No |
+| Redis Only | 3,602 / 3,602 | 103.05 ms | 93.00 ms | 129.29 ms | 256.35 ms | Yes |
+| Cloudflare + Redis | 3,601 / 3,601 | 123.69 ms | 182.18 ms | 215.65 ms | 243.77 ms | No |
+
+Each latency cell is the **median of three per-run statistics**, not a pooled percentile. Each completed run achieved 20.00–20.02 measured requests/s. Redis reduced median run P95 by **69.68%** versus Baseline in this comparison. Redis hit 3,602/3,602 lookups; Cloudflare hit 3,588/3,601 requests (**99.64%**). Observed origin HTTP counter deltas were 3,601 / 3,603 / 13, while MongoDB query deltas were 7,202 / 0 / 0. Counter deltas can include unrelated traffic.
+
+The median values do not show every slow run: Baseline repetition 2 reached **508.81 ms P95**; Cloudflare repetition 2 reached **917.41 ms P95 and 1,683.88 ms P99**. These exceeded the acceptance limits of P95 <500 ms and P99 <1,500 ms. **30 RPS was not run.** Redis passed every criterion in all three repetitions; this benchmark does not establish maximum sustainable capacity.
+
+Cloudflare reduced origin work, but its latency varied even with a 99.42% hit ratio in the slow repetition. The 20 RPS median P95 was lower than Baseline and higher than Redis Only. No backend restart was observed; all 90 monitoring probes succeeded. Differences from the earlier 10 RPS run cannot be attributed to TTL alone because rate, date and runtime conditions also differed.
+
+![Median run P95 latency for the three architectures at 20 RPS](benchmarks/results/20261212T174010Z/latency-20rps.svg)
+
+- [20 RPS report and measurement limitations (Vietnamese)](benchmarks/results/20261212T174010Z/PERFORMANCE_REPORT_20RPS.md)
+- [Per-run comparison CSV](benchmarks/results/20261212T174010Z/comparison.csv) · [English CV bullets](benchmarks/results/20261212T174010Z/CV_BULLETS_20RPS.md)
+- [Raw k6 evidence, compressed JSONL and SHA-256 manifest](benchmarks/results/20261212T174010Z/)
+
+An initial Baseline attempt was interrupted by an early request-count threshold check. Its raw evidence remains separate from the nine completed runs and is excluded from improvement claims. The local harness now evaluates the request-count threshold at the end of a run. Production rate limits and error, authentication and correctness guards remain in place.
+
 [Original Vietnamese documentation](README.vi.md) · [Monitoring configuration](observability/README.md)

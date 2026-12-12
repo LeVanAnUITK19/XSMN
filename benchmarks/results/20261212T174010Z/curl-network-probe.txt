@@ -1,0 +1,2 @@
+curl: (35) schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS (0x8009030E) - No credentials are available in the security package
+http=000 dns=0.009316 tcp=0.074953 tls=0.000000 ttfb=0.000000 total=0.079797

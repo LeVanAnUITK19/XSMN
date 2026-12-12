@@ -139,7 +139,9 @@ export const options = {
     benchmark_api_error_rate: [{ threshold: 'rate < 0.01', abortOnFail: true, delayAbortEval: '60s' }],
     // Count responses in the measured window instead of using the built-in
     // iterations/s rate, which includes setup and teardown time in k6.
-    benchmark_api_requests: [{ threshold: `count >= ${minExpectedRequests}`, abortOnFail: true, delayAbortEval: '60s' }],
+    // Evaluate the completed workload at the end: delayAbortEval includes setup,
+    // so an early count check can otherwise abort a healthy 60s scenario.
+    benchmark_api_requests: [`count >= ${minExpectedRequests}`],
     benchmark_api_error_streak: [{ threshold: 'max < 3', abortOnFail: true, delayAbortEval: '1s' }],
     dropped_iterations: [{ threshold: 'count==0', abortOnFail: true, delayAbortEval: '1s' }],
   },

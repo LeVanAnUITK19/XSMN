@@ -1,5 +1,7 @@
 # XSMN backend benchmarks
 
+Latest evidence: [20 RPS production follow-up](results/20261212T174010Z/README.md) — nine completed trials, 10,804 successful measured requests, zero errors and zero dropped iterations. Baseline and Cloudflare each had a repetition exceeding latency acceptance, so 30 RPS was not run. The earlier [10 RPS comparison](results/20261204T123842Z/) remains a separate dataset. The published 20 RPS raw point files use lossless gzip with SHA-256 hashes; see the evidence README for decompression instructions.
+
 This harness measures the Node.js API on Render with Redis cache-aside and a Cloudflare Worker edge cache. It never changes production Redis TTLs. Staging cache resets are isolated behind `BENCHMARK_ENV=staging`; production benchmarking is read-only and remains blocked unless explicitly enabled with `ALLOW_PRODUCTION_BENCHMARK=true`, an exact host allowlist, and a request-scoped token.
 
 ## Findings from the repository

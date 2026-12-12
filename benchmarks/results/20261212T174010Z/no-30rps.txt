@@ -1,0 +1,2 @@
+Latency acceptance failed at full-optimization:2; no load escalation permitted.
+Latency acceptance failed at baseline:2; no load escalation permitted.

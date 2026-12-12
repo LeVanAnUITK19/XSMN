@@ -1,0 +1,106 @@
+{
+  "createdAt": "2026-12-12T17:40:13.968Z",
+  "probes": [
+    {
+      "origin": "https://xsmn-5jbi.onrender.com",
+      "path": "/api/results?page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 469.0234,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": null,
+      "correct": true
+    },
+    {
+      "origin": "https://xsmn-5jbi.onrender.com",
+      "path": "/api/results/filter?region=mien-nam&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 140.2195999999999,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": null,
+      "correct": true
+    },
+    {
+      "origin": "https://xsmn-5jbi.onrender.com",
+      "path": "/api/results/filter-province?province=TP.%20HCM&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 129.14370000000008,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": null,
+      "correct": true
+    },
+    {
+      "origin": "https://xsmn-5jbi.onrender.com",
+      "path": "/api/results/filter-province?province=Long%20An&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 149.4746,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": null,
+      "correct": true
+    },
+    {
+      "origin": "https://xsmn-5jbi.onrender.com",
+      "path": "/api/results/filter-province?province=Ti%E1%BB%81n%20Giang&date=2026-11-29&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 205.85410000000002,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": null,
+      "correct": true
+    },
+    {
+      "origin": "https://long-queen-5b3a.levanan1902006.workers.dev",
+      "path": "/api/results?page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 783.1423,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": "public, max-age=300",
+      "correct": true
+    },
+    {
+      "origin": "https://long-queen-5b3a.levanan1902006.workers.dev",
+      "path": "/api/results/filter?region=mien-nam&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 281.54909999999995,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": "public, max-age=300",
+      "correct": true
+    },
+    {
+      "origin": "https://long-queen-5b3a.levanan1902006.workers.dev",
+      "path": "/api/results/filter-province?province=TP.%20HCM&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 276.6788999999999,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": "public, max-age=300",
+      "correct": true
+    },
+    {
+      "origin": "https://long-queen-5b3a.levanan1902006.workers.dev",
+      "path": "/api/results/filter-province?province=Long%20An&date=2026-11-28&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 321.4834999999998,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": "public, max-age=300",
+      "correct": true
+    },
+    {
+      "origin": "https://long-queen-5b3a.levanan1902006.workers.dev",
+      "path": "/api/results/filter-province?province=Ti%E1%BB%81n%20Giang&date=2026-11-29&page=1&limit=5",
+      "status": 200,
+      "elapsedMs": 248.41649999999981,
+      "cf": "DYNAMIC",
+      "age": null,
+      "cacheControl": "public, max-age=300",
+      "correct": true
+    }
+  ],
+  "metricsStatus": 200
+}

@@ -1,0 +1,12 @@
+{
+  "samples": 90,
+  "failedProbes": 0,
+  "uniqueProcessStarts": [
+    1796510100
+  ],
+  "maxCpuCores": 0.10228791087375852,
+  "cpuLimitCores": 0.15,
+  "maxRssMiB": 79.0703125,
+  "memoryLimitMiB": 512,
+  "minRunnerFreeMiB": 404.6640625
+}
