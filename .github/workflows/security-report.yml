@@ -1,0 +1,27 @@
+name: XSMN Security Report
+run-name: Security Report · ${{ github.ref_name }}
+
+# Pilot the reusable CI without replacing ci.yml or invoking its Render deployment.
+on:
+  push:
+    branches: [codex/xsmn-devops-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: xsmn-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    uses: LeVanAnUITK19/devops-ci/.github/workflows/ci.yml@01d5ffc9e194f3ad65ee2696b6d07adfacd0a77b
+    with:
+      config-path: .github/devops-ci.yml
+      require-sonar: true
+      publish: false
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
