@@ -2,6 +2,7 @@
 # Node.js / Backend
 # ========================
 node_modules/
+/backend/coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

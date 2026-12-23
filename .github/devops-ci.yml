@@ -5,7 +5,8 @@ services:
     directory: backend
     language: nodejs
     version: "22"
-    testScript: test
+    testScript: test:coverage
+    coverage: coverage/lcov.info
     dockerfile: Dockerfile
     sonar:
       organization: levananuitk19

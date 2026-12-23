@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   audit:
-    uses: LeVanAnUITK19/devops-ci/.github/workflows/ci.yml@01d5ffc9e194f3ad65ee2696b6d07adfacd0a77b
+    uses: LeVanAnUITK19/devops-ci/.github/workflows/ci.yml@bc80f16ed3ac405ec86f2e96e60a74a7efcb8572
     with:
       config-path: .github/devops-ci.yml
       require-sonar: true
