@@ -4,7 +4,7 @@ run-name: Security Report · ${{ github.ref_name }}
 # Pilot the reusable CI without replacing ci.yml or invoking its Render deployment.
 on:
   push:
-    branches: [codex/xsmn-devops-ci]
+    branches: [xsmn-devops-ci]
     # Let the PR run validate edits to this workflow without a second branch scan.
     paths-ignore: [.github/workflows/security-report.yml]
   pull_request:
