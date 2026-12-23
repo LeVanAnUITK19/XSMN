@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:coverage": "c8 --all --src src --include \"src/**/*.js\" --reporter=text-summary --reporter=lcovonly node --test"
   },
   "dependencies": {
     "@upstash/redis": "^1.37.0",
@@ -21,6 +22,7 @@
     "redis": "^5.11.0"
   },
   "devDependencies": {
+    "c8": "12.0.0",
     "nodemon": "^3.1.14"
   }
 }

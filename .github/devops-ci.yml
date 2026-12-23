@@ -1,0 +1,21 @@
+# The shared workflow scans the entire repository with Trivy FS and Gitleaks.
+# The backend has a test script, a production Dockerfile and an existing SonarCloud project.
+services:
+  - name: backend
+    directory: backend
+    language: nodejs
+    version: "22"
+    testScript: test:coverage
+    coverage: coverage/lcov.info
+    dockerfile: Dockerfile
+    sonar:
+      organization: levananuitk19
+      projectKey: LeVanAnUITK19_XSMN
+
+ai:
+  enabled: true
+  provider: gemini
+  model: gemini-3.1-flash-lite
+  warnings: true
+prComment: false
+telegram: false

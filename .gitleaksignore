@@ -1,0 +1,7 @@
+# Public SonarCloud project ID in three historic config lines.
+a9c441ca00dd3070ef1d6b9fd0f78645c4156710:.github/devops-ci.yml:generic-api-key:12
+4ee21056f08eb39ca941feaa24b56c72cde678dd:backend/sonar-project.properties:generic-api-key:3
+4ee21056f08eb39ca941feaa24b56c72cde678dd:.github/workflows/ci.yml:generic-api-key:115
+# Documentation placeholders: your-token-here and <same-token-as-backend>.
+bbf76e99d5c7f17035246f7ce2c04a85085c4275:observability/README.md:curl-auth-header:245
+bbf76e99d5c7f17035246f7ce2c04a85085c4275:observability/README.md:generic-api-key:337
